@@ -490,10 +490,8 @@ class NativeTrieSuggestionEngine(
             if (live != null) inFlightQueries++
             live
         }
-        // An app or brand name decides before any dictionary rule (dictus-ios #1005), and French
-        // slang the list lacks is kept the same way (#435).
+        // An app or brand name decides before any dictionary rule (dictus-ios #1005).
         val curated = CuratedNames.decision(input)
-            ?: CuratedNames.Decision.Keep.takeIf { FrenchEverydayWords.keeps(input, live?.language) }
         // #433: the language window's language reads the word, once the word's own vote is in, as
         // iOS's Space decides it (`BilingualAutocorrect.swift:209-214`). The keyboard's otherwise.
         var active: Dictionary? = null
@@ -778,10 +776,7 @@ class NativeTrieSuggestionEngine(
             val key = it.word.canonicalLookupKey()
             CorrectionCandidate(key, it.cost.toDouble(), it.frequency, contextScores[key]?.coerceAtLeast(0) ?: 0)
         }
-        // A long unknown word is not replaced by a far-fetched correction (#435): `kiffe` stays.
-        val trieDecision = FrenchEverydayWords.applied(
-            CorrectionRanking.decide(rankingCandidates), rankingCandidates, normalizedInput, keyboardLanguage,
-        )
+        val trieDecision = CorrectionRanking.decide(rankingCandidates)
         // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
         // is `réserve` or `réservé`. Keep what was typed, offer both.
         val ambiguousAccents = profileCorrection?.let {

@@ -15,6 +15,7 @@ enum class TrieKeyboardLayout {
     AZERTY,
     QWERTY,
     QWERTZ,
+    JCUKEN,
 }
 
 data class NgramPrediction(
@@ -40,20 +41,13 @@ class NativeTrie private constructor(
         private const val MAX_EDIT_DISTANCE = 2f
         private val installLock = Any()
         private val assetHashes = mapOf(
-            "de_spellcheck.dict" to "663b8945ac8d94b4c1da322965454e4ae52fc9adac04b4206b41b96b1199a18a",
             "en_spellcheck.dict" to "2721a68a1dca369b6a23d149405c99bbff5071caa973843b896fad088912b11c",
-            "es_spellcheck.dict" to "39015e063ea69282ff6ac3099e852fe06b94118f41a69a680f75582899bb9ab4",
-            "fr_spellcheck.dict" to "d4ddce646e0a709ff064b717cd88385b9032426c4bcc9c175422c4177ccd0f58",
-            "de_ngrams.dict" to "889df643d4079fe8408996af53f840b58609a86aa2a205618b5b51d047cf6e6d",
+            "uk_spellcheck.dict" to "c0e468fca9d6733ab34d62fcc885f474d13de5effbe01ff6189e34890f1f0e68",
+            "ru_spellcheck.dict" to "739347a284982feaf57168380d1c064a3604a91e32877bf7301660482708b239",
             "en_ngrams.dict" to "9d1a0a1383c0cc02f2697652d58e1fcb8cd12819b1c11aa15edb807ac8ab557d",
-            "es_ngrams.dict" to "bdaec24949ddeae8e7f4840d5e59de58fed227ecc62f4ffc78218e4c8981e4ed",
-            "fr_ngrams.dict" to "cd8a505818a333d6d27076a7c47d1a86b838a0054b2003df408f8f4d4b191720",
         )
         private val ngramAssets = mapOf(
-            "de_spellcheck.dict" to "de_ngrams.dict",
             "en_spellcheck.dict" to "en_ngrams.dict",
-            "es_spellcheck.dict" to "es_ngrams.dict",
-            "fr_spellcheck.dict" to "fr_ngrams.dict",
         )
 
         init {
@@ -67,10 +61,9 @@ class NativeTrie private constructor(
         ): NativeTrie {
             require(
                 assetName in setOf(
-                    "de_spellcheck.dict",
                     "en_spellcheck.dict",
-                    "es_spellcheck.dict",
-                    "fr_spellcheck.dict",
+                    "uk_spellcheck.dict",
+                    "ru_spellcheck.dict",
                 ),
             ) {
                 "Unsupported dictionary asset"

@@ -28,14 +28,14 @@ data class StubEvidence(
 }
 
 /**
- * The French and English answers of iOS `ShippedDictionaries` (dictus-ios
+ * The non-English and English answers of iOS `ShippedDictionaries` (dictus-ios
  * `DictusCore/Tests/DictusCoreTests/LanguageDetectionStubs.swift`, develop `48acfa2c`), read off
  * the iOS tries with the iOS bench's `--probe`. The tests below are iOS's cases on iOS's numbers:
  * they check the port of the rules, not Android's tries, which the keyboard bench measures.
  */
 object ShippedDictionaries {
-    val french = StubEvidence(
-        SupportedLanguage.FRENCH,
+    val ukrainian = StubEvidence(
+        SupportedLanguage.UKRAINIAN,
         mapOf(
             "est" to -0.64, "trop" to -3.55, "cool" to -6.47, "on" to -1.37, "se" to -2.01, "fait" to -2.52,
             "un" to -0.85, "demain" to -4.46, "matin" to -4.59, "le" to -0.67, "meeting" to -8.93,

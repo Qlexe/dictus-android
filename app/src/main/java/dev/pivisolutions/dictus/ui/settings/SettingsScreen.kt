@@ -40,6 +40,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -128,6 +130,7 @@ fun SettingsScreen(
     val learnedWordCount by viewModel.learnedWordCount.collectAsState()
     val theme by viewModel.theme.collectAsState()
     val uiLanguage by viewModel.uiLanguage.collectAsState()
+    val geminiApiKey by viewModel.geminiApiKey.collectAsState()
     val debugProForced by viewModel.debugProEntitlementForced.collectAsState()
 
     val context = LocalContext.current
@@ -207,10 +210,9 @@ fun SettingsScreen(
                 options = listOf(
                     "follow" to stringResource(R.string.settings_language_follow_keyboard),
                     "auto" to stringResource(R.string.settings_language_auto),
-                    "fr" to stringResource(R.string.settings_language_fr),
                     "en" to stringResource(R.string.settings_language_en),
-                    "es" to stringResource(R.string.settings_language_es),
-                    "de" to stringResource(R.string.settings_language_de),
+                    "uk" to stringResource(R.string.settings_language_uk),
+                    "ru" to stringResource(R.string.settings_language_ru),
                 ),
                 selected = language,
                 onSelect = { viewModel.setLanguage(it) },
@@ -369,13 +371,38 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_ui_language_label),
                 options = listOf(
                     "system" to stringResource(R.string.settings_ui_language_system),
-                    "fr" to stringResource(R.string.settings_ui_language_french),
                     "en" to stringResource(R.string.settings_ui_language_english),
+                    "uk" to stringResource(R.string.settings_ui_language_ukrainian),
+                    "ru" to stringResource(R.string.settings_ui_language_russian),
                 ),
                 selected = uiLanguage,
                 onSelect = { viewModel.setUiLanguage(it) },
             )
         }
+
+        // ---------- SECTION: Gemini AI ----------
+        // The key the keyboard's two AI actions call with. Empty: the actions stay hidden.
+        SectionHeader(text = stringResource(R.string.settings_section_ai))
+        SettingsCard {
+            var geminiKeyDraft by remember(geminiApiKey) { mutableStateOf(geminiApiKey) }
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                SettingLabel(stringResource(R.string.settings_gemini_key_label))
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = geminiKeyDraft,
+                    onValueChange = { geminiKeyDraft = it },
+                    modifier = Modifier.fillMaxWidth().testTag("settings_gemini_key_field"),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.settings_gemini_key_hint)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(onClick = { viewModel.setGeminiApiKey(geminiKeyDraft) }) {
+                    Text(stringResource(R.string.settings_gemini_save))
+                }
+            }
+        }
+        SettingFooter(stringResource(R.string.settings_gemini_footer))
 
         // ---------- SECTION: À propos ----------
         // iOS order: version, send feedback, GitHub, licences, debug logs, export logs.

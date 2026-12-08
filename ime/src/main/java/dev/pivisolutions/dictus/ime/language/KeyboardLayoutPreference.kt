@@ -115,8 +115,8 @@ object KeyboardLayoutPreference {
 
     /** Default layouts before #134, which only the migration may still read. */
     private fun legacyDefaultLayout(language: SupportedLanguage): KeyboardLayout = when (language) {
-        SupportedLanguage.FRENCH -> KeyboardLayout.AZERTY
-        SupportedLanguage.ENGLISH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN -> KeyboardLayout.QWERTY
+        SupportedLanguage.ENGLISH -> KeyboardLayout.QWERTY
+        SupportedLanguage.UKRAINIAN, SupportedLanguage.RUSSIAN -> KeyboardLayout.JCUKEN
     }
 
     private fun encode(layouts: Map<SupportedLanguage, KeyboardLayout>): Set<String> =

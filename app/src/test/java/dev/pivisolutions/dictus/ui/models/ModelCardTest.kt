@@ -182,8 +182,8 @@ class ModelCardTest {
     }
 
     @Test
-    @Config(qualifiers = "fr")
-    fun `French UI shows the accented description and badge`() {
+    @Config(qualifiers = "uk")
+    fun `Ukrainian UI shows the translated description and badge`() {
         val model = ModelCatalog.findByKey("base")!!
 
         composeTestRule.setContent {
@@ -201,8 +201,8 @@ class ModelCardTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Précis et équilibré").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Recommandé").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Точна й збалансована").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Рекомендована").assertIsDisplayed()
     }
 
     @Test
@@ -213,11 +213,11 @@ class ModelCardTest {
     }
 
     @Test
-    @Config(qualifiers = "fr")
-    fun `French UI shows the size in Mo`() {
+    @Config(qualifiers = "uk")
+    fun `Ukrainian UI shows the size in MB`() {
         showTinyCard()
 
-        composeTestRule.onNodeWithText("~$tinySizeMb Mo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("~$tinySizeMb МБ").assertIsDisplayed()
     }
 
     private val tinySizeMb = ModelCatalog.findByKey("tiny")!!.expectedSizeBytes / 1_000_000

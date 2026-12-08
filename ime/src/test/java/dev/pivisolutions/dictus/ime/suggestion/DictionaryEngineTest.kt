@@ -218,6 +218,7 @@ class DictionaryEngineTest {
     @Test
     fun `live switch keeps old atomic snapshot while pending then publishes complete English`() =
         runTest(testDispatcher) {
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
             val englishLines = CompletableDeferred<List<String>>()
             val engine = DictionaryEngine(
                 context = context,
@@ -225,7 +226,7 @@ class DictionaryEngineTest {
                 coroutineScope = testScope,
                 ioDispatcher = testDispatcher,
                 dictionaryLoader = { name ->
-                    if (name == "dict_fr.txt") {
+                    if (name == "dict_uk.txt") {
                         listOf("word=bonjour,f=20", "word=bonne,f=10")
                     } else {
                         englishLines.await()
@@ -233,13 +234,13 @@ class DictionaryEngineTest {
                 },
             )
             runCurrent()
-            val frenchActivation = requireNotNull(engine.activation.value)
-            assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
+            val ukrainianActivation = requireNotNull(engine.activation.value)
+            assertEquals(SupportedLanguage.UKRAINIAN, engine.activation.value?.language)
             assertEquals(listOf("bonjour", "bonne"), engine.getSuggestions("bo"))
 
             dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
             runCurrent()
-            assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
+            assertEquals(SupportedLanguage.UKRAINIAN, engine.activation.value?.language)
             assertEquals(listOf("bonjour", "bonne"), engine.getSuggestions("bo"))
 
             englishLines.complete(listOf("word=hello,f=20", "word=help,f=10"))
@@ -252,7 +253,7 @@ class DictionaryEngineTest {
             // the newly published activation and matching profile/layout.
             assertEquals(
                 listOf("bonjour", "bonne"),
-                engine.getSuggestions("bo", activation = frenchActivation),
+                engine.getSuggestions("bo", activation = ukrainianActivation),
             )
         }
 
@@ -265,22 +266,23 @@ class DictionaryEngineTest {
                 coroutineScope = testScope,
                 ioDispatcher = testDispatcher,
                 dictionaryLoader = { name ->
-                    if (name == "dict_fr.txt") listOf("word=bonjour,f=20")
+                    if (name == "dict_uk.txt") listOf("word=bonjour,f=20")
                     else error("deterministic load failure")
                 },
             )
             runCurrent()
-            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
             runCurrent()
 
-            assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
-            assertEquals(SupportedLanguage.FRENCH.profile, engine.activation.value?.profile)
+            assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
+            assertEquals(SupportedLanguage.ENGLISH.profile, engine.activation.value?.profile)
             assertEquals(listOf("bonjour"), engine.getSuggestions("bo"))
         }
 
     @Test
     fun `empty or wholly malformed dictionary switch retains prior activation`() =
         runTest(testDispatcher) {
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
             var englishLoad = 0
             val engine = DictionaryEngine(
                 context = context,
@@ -288,7 +290,7 @@ class DictionaryEngineTest {
                 coroutineScope = testScope,
                 ioDispatcher = testDispatcher,
                 dictionaryLoader = { name ->
-                    if (name == "dict_fr.txt") {
+                    if (name == "dict_uk.txt") {
                         listOf("word=bonjour,f=20")
                     } else {
                         englishLoad++
@@ -301,14 +303,14 @@ class DictionaryEngineTest {
 
             dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
             runCurrent()
-            assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
+            assertEquals(SupportedLanguage.UKRAINIAN, engine.activation.value?.language)
             assertEquals(listOf("bonjour"), engine.getSuggestions("bo"))
 
-            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
             runCurrent()
             dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
             runCurrent()
-            assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
+            assertEquals(SupportedLanguage.UKRAINIAN, engine.activation.value?.language)
             assertEquals(listOf("bonjour"), engine.getSuggestions("bo"))
         }
 
@@ -353,25 +355,25 @@ class DictionaryEngineTest {
     @Test
     fun `stale completed load cannot replace a newer activation`() = runTest(testDispatcher) {
         dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
-        val delayedFrench = CompletableDeferred<List<String>>()
+        val delayedUkrainian = CompletableDeferred<List<String>>()
         val engine = DictionaryEngine(
             context = context,
             dataStore = dataStore,
             coroutineScope = testScope,
             ioDispatcher = testDispatcher,
             dictionaryLoader = { name ->
-                if (name == "dict_fr.txt") delayedFrench.await()
+                if (name == "dict_uk.txt") delayedUkrainian.await()
                 else listOf("word=hello,f=20")
             },
         )
         runCurrent()
         assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
 
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
         runCurrent()
         dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
         runCurrent()
-        delayedFrench.complete(listOf("word=bonjour,f=20"))
+        delayedUkrainian.complete(listOf("word=bonjour,f=20"))
         runCurrent()
 
         assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)

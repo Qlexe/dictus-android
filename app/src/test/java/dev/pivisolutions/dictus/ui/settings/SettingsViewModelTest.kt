@@ -90,21 +90,21 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `setLanguage writes fr to DataStore`() = testScope.runTest {
-        viewModel.setLanguage("fr")
+    fun `setLanguage writes uk to DataStore`() = testScope.runTest {
+        viewModel.setLanguage("uk")
         advanceUntilIdle()
-        assertEquals("fr", viewModel.language.value)
+        assertEquals("uk", viewModel.language.value)
     }
 
     @Test
-    fun `setLanguage persists Spanish and German`() = testScope.runTest {
-        viewModel.setLanguage("es")
+    fun `setLanguage persists Ukrainian and Russian`() = testScope.runTest {
+        viewModel.setLanguage("ru")
         advanceUntilIdle()
-        assertEquals("es", viewModel.language.value)
+        assertEquals("ru", viewModel.language.value)
 
-        viewModel.setLanguage("de")
+        viewModel.setLanguage("uk")
         advanceUntilIdle()
-        assertEquals("de", viewModel.language.value)
+        assertEquals("uk", viewModel.language.value)
     }
 
     @Test
@@ -129,9 +129,9 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `keyboard language defaults to French and survives ViewModel restart`() = testScope.runTest {
-        assertEquals("fr", viewModel.keyboardLanguage.value)
-        viewModel.setKeyboardLanguage("en")
+    fun `keyboard language defaults to English and survives ViewModel restart`() = testScope.runTest {
+        assertEquals("en", viewModel.keyboardLanguage.value)
+        viewModel.setKeyboardLanguage("uk")
         advanceUntilIdle()
         assertEquals("en", viewModel.keyboardLanguage.value)
 
@@ -144,7 +144,8 @@ class SettingsViewModelTest {
     fun `keyboard language is independent from ASR and keeps each language's layout`() =
         testScope.runTest {
             fakeDataStore.edit {
-                it[PreferenceKeys.KEYBOARD_LAYOUT] = "azerty"
+                it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk"
+                it[PreferenceKeys.KEYBOARD_LAYOUT] = "jcuken"
                 it[PreferenceKeys.HAS_COMPLETED_ONBOARDING] = true
             }
             viewModel.setLanguage("auto")
@@ -154,10 +155,10 @@ class SettingsViewModelTest {
             val preferences = fakeDataStore.data.first()
             assertEquals("auto", viewModel.language.value)
             assertEquals("en", viewModel.keyboardLanguage.value)
-            // French, active when the migration ran, keeps the AZERTY it was typing on.
+            // Ukrainian, active when the migration ran, keeps the JCUKEN it was typing on.
             assertEquals(
-                KeyboardLayout.AZERTY,
-                KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.FRENCH),
+                KeyboardLayout.JCUKEN,
+                KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.UKRAINIAN),
             )
             // English never had a layout, so it brings its own default instead of inheriting AZERTY.
             assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.activeLayout(preferences))
@@ -165,11 +166,11 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `unknown keyboard language resolves to French on AZERTY`() = testScope.runTest {
+    fun `unknown keyboard language resolves to English on QWERTY`() = testScope.runTest {
         fakeDataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "unknown" }
         advanceUntilIdle()
-        assertEquals("fr", viewModel.keyboardLanguage.value)
-        assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.activeLayout(fakeDataStore.data.first()))
+        assertEquals("en", viewModel.keyboardLanguage.value)
+        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.activeLayout(fakeDataStore.data.first()))
     }
 
     @Test
@@ -214,40 +215,23 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `the bilingual switch is hidden until its debug switch shows it, then on by default`() = testScope.runTest {
+    fun `the bilingual switch is hidden until its debug switch shows it, then off with no partner`() = testScope.runTest {
         assertEquals(null, viewModel.bilingualRow.value)
 
         fakeDataStore.edit { it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true }
         advanceUntilIdle()
 
-        assertEquals(BilingualRowState(offered = true, checked = true), viewModel.bilingualRow.value)
+        assertEquals(BilingualRowState(offered = false, checked = false), viewModel.bilingualRow.value)
         viewModel.toggleBilingualAutocorrect()
         advanceUntilIdle()
-        assertEquals(BilingualRowState(offered = true, checked = false), viewModel.bilingualRow.value)
-        assertEquals(false, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT])
+        assertEquals(null, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT])
     }
 
     @Test
-    fun `on an English keyboard the bilingual switch shows off until turned on, which chooses French`() = testScope.runTest {
+    fun `on a Ukrainian keyboard the bilingual switch is off, disabled, and keeps the stored choice`() = testScope.runTest {
         fakeDataStore.edit {
             it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en"
-        }
-        advanceUntilIdle()
-        assertEquals(BilingualRowState(offered = true, checked = false), viewModel.bilingualRow.value)
-
-        viewModel.toggleBilingualAutocorrect()
-        advanceUntilIdle()
-
-        assertEquals(BilingualRowState(offered = true, checked = true), viewModel.bilingualRow.value)
-        assertEquals("fr", fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_PARTNER_LANGUAGE])
-    }
-
-    @Test
-    fun `on a Spanish keyboard the bilingual switch is off, disabled, and keeps the stored choice`() = testScope.runTest {
-        fakeDataStore.edit {
-            it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "es"
+            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk"
         }
         advanceUntilIdle()
         assertEquals(BilingualRowState(offered = false, checked = false), viewModel.bilingualRow.value)

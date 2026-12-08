@@ -50,31 +50,29 @@ class ReleaseNotesTest {
 
     @Test
     fun `each language reads its file and the rest read English`() {
-        assertEquals("fr", ReleaseNotes.locale(forLanguage = "fr"))
-        assertEquals("fr", ReleaseNotes.locale(forLanguage = "fr-CA"))
-        assertEquals("fr", ReleaseNotes.locale(forLanguage = "fr_FR"))
+        assertEquals("en", ReleaseNotes.locale(forLanguage = "en"))
         assertEquals("en", ReleaseNotes.locale(forLanguage = "en-GB"))
-        // German and Spanish have keyboards but no app translation, so no notes of their own yet.
-        assertEquals("en", ReleaseNotes.locale(forLanguage = "de"))
-        assertEquals("en", ReleaseNotes.locale(forLanguage = "es-ES"))
+        assertEquals("en", ReleaseNotes.locale(forLanguage = "uk"))
+        assertEquals("en", ReleaseNotes.locale(forLanguage = "uk-UA"))
+        assertEquals("en", ReleaseNotes.locale(forLanguage = "ru_RU"))
         assertEquals("en", ReleaseNotes.locale(forLanguage = "it"))
         assertEquals("en", ReleaseNotes.locale(forLanguage = null))
     }
 
     @Test
     fun `a version without a folder has no notes`() {
-        assertNull(ReleaseNotes.load(version = "1.0.0", language = "fr", read = ::readRepositoryFile))
+        assertNull(ReleaseNotes.load(version = "1.0.0", language = "en", read = ::readRepositoryFile))
     }
 
     // --- The repository's notes ---
 
     @Test
-    fun `one point six reads in French`() {
-        val notes = ReleaseNotes.load(version = "1.6.0", language = "fr", read = ::readRepositoryFile)
+    fun `one point six reads in English`() {
+        val notes = ReleaseNotes.load(version = "1.6.0", language = "en", read = ::readRepositoryFile)
         assertNotNull(notes)
-        assertEquals("Nouveautés de la 1.6.0", notes!!.title)
+        assertEquals("What's new in 1.6.0", notes!!.title)
         assertEquals(
-            listOf("Effacer en glissant", "Tous les accents", "Écrivez-nous depuis l'app"),
+            listOf("Swipe to delete words", "Every accent", "Write to us from the app"),
             notes.highlights.map { it.title },
         )
         assertEquals(19, notes.changes.size)

@@ -19,8 +19,8 @@ import kotlin.math.hypot
 /** The text rules of swipe typing: when a swipe begins, and the space and capital of a swiped word. */
 internal object SwipeTypingText {
 
-    /** The keyboard languages with a swipe model: Android ships `en.hextm` and `fr.hextm`. */
-    val LANGUAGES = setOf("fr", "en")
+    /** The keyboard languages with a swipe model: Android ships `en.hextm`. */
+    val LANGUAGES = setOf("en")
 
     /**
      * How far (key units) a letter touch goes before it is a swipe.

@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val french = ShippedDictionaries.french
+private val nonEnglish = ShippedDictionaries.ukrainian
 private val english = ShippedDictionaries.english
 
 private fun fix(word: String) = CorrectionProposal.Autocorrect(word, emptyList())
@@ -19,7 +19,7 @@ private val BilingualCheck.Decision.written: String?
 private fun decide(
     word: String,
     before: String = "",
-    active: LanguageEvidenceSource = french,
+    active: LanguageEvidenceSource = nonEnglish,
     other: LanguageEvidenceSource? = english,
     own: CorrectionProposal? = null,
     theirs: CorrectionProposal? = null,
@@ -37,7 +37,7 @@ private class Engines {
     fun decide(
         word: String,
         before: String = "",
-        active: StubEvidence = french,
+        active: StubEvidence = nonEnglish,
         other: StubEvidence? = english,
     ): BilingualCheck.Decision = BilingualCheck.decide(
         word, before, active, other,
@@ -90,7 +90,7 @@ class BilingualCheckTest {
     @Test
     fun `a word only the other language has is left alone`() {
         val engines = Engines().apply { theirFixes["meeting"] = "meetings" }
-        assertNull(engines.decide("meeting", active = english, other = french).proposal)
+        assertNull(engines.decide("meeting", active = english, other = nonEnglish).proposal)
         assertFalse(engines.otherWasAsked)
     }
 
@@ -188,10 +188,10 @@ class BilingualCheckTest {
 
     @Test
     fun `an elision of the language is known with its word`() {
-        assertTrue(BilingualCheck.knows("C'est", french))
-        assertTrue(BilingualCheck.knows("C’est", french))
+        assertTrue(BilingualCheck.knows("C'est", nonEnglish))
+        assertTrue(BilingualCheck.knows("C’est", nonEnglish))
         assertFalse(BilingualCheck.knows("c'est", english))
-        assertFalse(BilingualCheck.knows("j'zz", french))
+        assertFalse(BilingualCheck.knows("j'zz", nonEnglish))
     }
 
     // iOS BilingualCheckAccentTests
@@ -201,7 +201,7 @@ class BilingualCheckTest {
     fun `an accent-only fix needs the margin to be undone`() {
         val decision = decide(
             "reserve", before = "nous avons ",
-            active = french.with("réservé" to -7.67), other = english.with("reserve" to -6.48),
+            active = nonEnglish.with("réservé" to -7.67), other = english.with("reserve" to -6.48),
             own = fix("réservé"),
         )
         assertEquals("réservé", decision.written)
@@ -228,7 +228,7 @@ class BilingualCheckTest {
     /** English has `je`, rarely: English active must not turn it into `Be`. */
     @Test
     fun `a word both know but the other far better stays`() {
-        val decision = decide("Je", active = english.with("be" to -3.0), other = french, own = fix("Be"))
+        val decision = decide("Je", active = english.with("be" to -3.0), other = nonEnglish, own = fix("Be"))
         assertNull(decision.proposal)
         assertEquals(BilingualCheck.Rule.KEPT_FOR_OTHER, decision.rule)
     }
@@ -236,14 +236,14 @@ class BilingualCheckTest {
     /** `on` is common in both: the active language's fix stands when it likes it better. */
     @Test
     fun `a word both know as well is the active language's`() {
-        assertEquals("in", decide("on", active = english, other = french, own = fix("in")).written)
+        assertEquals("in", decide("on", active = english, other = nonEnglish, own = fix("in")).written)
     }
 
     // iOS BilingualCheckOtherWordTests
 
     private fun afraid(before: String) = decide(
         "afraid", before,
-        active = french.with("aurais" to -4.52),
+        active = nonEnglish.with("aurais" to -4.52),
         other = english.with("afraid" to -7.66, "im" to -6.43),
         own = fix("aurais"),
     )
@@ -269,7 +269,7 @@ class BilingualCheckTest {
     fun `a typo that is a rare word of the other language is fixed in context`() {
         val decision = decide(
             "boue", before = "see you in an ",
-            active = english.with("hour" to -6.20), other = french.with("boue" to -9.10),
+            active = english.with("hour" to -6.20), other = nonEnglish.with("boue" to -9.10),
             own = fix("hour"),
         )
         assertEquals("hour", decision.written)
@@ -278,13 +278,13 @@ class BilingualCheckTest {
     /** Hex's exception: after English words, English fixes French `le` ("fine for me"). */
     @Test
     fun `a two-letter word is fixed when the words before lean the active language`() {
-        val decision = decide("le", before = "sounds good see you ", active = english, other = french, own = fix("me"))
+        val decision = decide("le", before = "sounds good see you ", active = english, other = nonEnglish, own = fix("me"))
         assertEquals("me", decision.written)
     }
 
     @Test
     fun `a two-letter word stays without English words before`() {
-        val decision = decide("le", active = english.with("me" to -2.90), other = french, own = fix("me"))
+        val decision = decide("le", active = english.with("me" to -2.90), other = nonEnglish, own = fix("me"))
         assertNull(decision.proposal)
     }
 
@@ -309,7 +309,7 @@ class BilingualCheckTest {
     fun `an accent choice between two words of the active language stands`() {
         val decision = decide(
             "rate", before = "j'ai ",
-            active = french.with("rate" to -8.38, "raté" to -7.02), other = english.with("rate" to -4.71),
+            active = nonEnglish.with("rate" to -8.38, "raté" to -7.02), other = english.with("rate" to -4.71),
             own = fix("raté"),
         )
         assertEquals("raté", decision.written)
@@ -319,7 +319,7 @@ class BilingualCheckTest {
 
     @Test
     fun `the other language's guess of a name is no fix`() {
-        val decision = decide("ziri", active = english, other = french, theirs = fix("Zuri"))
+        val decision = decide("ziri", active = english, other = nonEnglish, theirs = fix("Zuri"))
         assertNull(decision.proposal)
         assertEquals(BilingualCheck.Rule.ACTIVE, decision.rule)
     }
@@ -335,37 +335,37 @@ class LanguageLeanTest {
 
     @Test
     fun `words only the other language knows lean to it`() {
-        assertEquals(3, LanguageLean.lean("see you tomorrow ", "x", french, english))
-        assertEquals(-2, LanguageLean.lean("demain matin ", "x", french, english))
+        assertEquals(3, LanguageLean.lean("see you tomorrow ", "x", nonEnglish, english))
+        assertEquals(-2, LanguageLean.lean("demain matin ", "x", nonEnglish, english))
     }
 
     @Test
     fun `only the last four words count`() {
-        assertEquals(4, LanguageLean.lean("demain matin demain matin sounds good see you ", "x", french, english))
+        assertEquals(4, LanguageLean.lean("demain matin demain matin sounds good see you ", "x", nonEnglish, english))
     }
 
     @Test
     fun `only the sentence being typed counts`() {
         for (before in listOf("see you tomorrow\n\n", "see you tomorrow. ", "see you tomorrow! ", "see you tomorrow?")) {
-            assertEquals(before, 0, LanguageLean.lean(before, "x", french, english))
+            assertEquals(before, 0, LanguageLean.lean(before, "x", nonEnglish, english))
         }
-        assertEquals(3, LanguageLean.lean("oui. see you tomorrow ", "x", french, english))
+        assertEquals(3, LanguageLean.lean("oui. see you tomorrow ", "x", nonEnglish, english))
     }
 
     @Test
     fun `the word being decided is left out`() {
-        assertEquals(1, LanguageLean.lean("see tomorrow", "tomorrow", french, english))
+        assertEquals(1, LanguageLean.lean("see tomorrow", "tomorrow", nonEnglish, english))
     }
 
     @Test
     fun `words both or neither know and one-letter words count for nothing`() {
-        assertEquals(0, LanguageLean.lean("table client zzkq a ", "x", french, english))
+        assertEquals(0, LanguageLean.lean("table client zzkq a ", "x", nonEnglish, english))
     }
 
     /** The English trie has `le`, `projet` and `est` from books, 3.9 to 5.5 nats below French. */
     @Test
     fun `a word both have counts for the one that has it far more`() {
-        assertEquals(-3, LanguageLean.lean("le projet est ", "x", french, english))
-        assertEquals(3, LanguageLean.lean("le projet est ", "x", english, french))
+        assertEquals(-3, LanguageLean.lean("le projet est ", "x", nonEnglish, english))
+        assertEquals(3, LanguageLean.lean("le projet est ", "x", english, nonEnglish))
     }
 }

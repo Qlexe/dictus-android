@@ -29,8 +29,8 @@ class ModelLanguagesSheetTest {
         composeTestRule.onNodeWithText("Parakeet 0.6B v3").assertIsDisplayed()
         composeTestRule.onNodeWithText("25 European languages").assertIsDisplayed()
         composeTestRule.onNode(hasText("Main languages") and isHeading()).assertIsDisplayed()
-        composeTestRule.onNodeWithText("French").assertIsDisplayed()
-        composeTestRule.onNodeWithText("German").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Ukrainian").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Russian").assertIsDisplayed()
     }
 
     @Test

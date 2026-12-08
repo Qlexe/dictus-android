@@ -125,8 +125,8 @@ class NativeTrieEnglishRulesTest {
     }
 
     @Test
-    fun `French is untouched`() = runTest(dispatcher) {
-        start("fr")
+    fun `Ukrainian is untouched`() = runTest(dispatcher) {
+        start("uk")
         advanceUntilIdle()
         assertNull(result("i", "so i").primaryCorrection)
         assertNull(result("wont", "I wont").primaryCorrection)

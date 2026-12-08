@@ -15,7 +15,7 @@ enum class LanguageCoverage { ENGLISH_ONLY, EUROPEAN, MULTILINGUAL }
  * kept here.
  *
  * @param coverage Coverage class for the card summary.
- * @param codes    Supported language codes, the Dictus-tested ones (fr, en, es, de)
+ * @param codes    Supported language codes, the Dictus-tested ones (en, uk, ru)
  *                 first when the model supports them.
  */
 data class ModelLanguages(
@@ -30,7 +30,7 @@ data class ModelLanguages(
 
     companion object {
         /** Languages Dictus is tested with, always listed first. */
-        val PRIORITY_CODES = listOf("fr", "en", "es", "de")
+        val PRIORITY_CODES = listOf("en", "uk", "ru")
 
         /** Parakeet 110M (parakeet_tdt_ctc_110m-en): trained on English only. */
         val ENGLISH = ModelLanguages(LanguageCoverage.ENGLISH_ONLY, listOf("en"))
@@ -43,8 +43,8 @@ data class ModelLanguages(
         val PARAKEET_V3 = ModelLanguages(
             LanguageCoverage.EUROPEAN,
             PRIORITY_CODES + listOf(
-                "bg", "cs", "da", "el", "et", "fi", "hr", "hu", "it", "lt", "lv",
-                "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk",
+                "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
+                "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv",
             ),
         )
 
@@ -60,13 +60,13 @@ data class ModelLanguages(
             LanguageCoverage.MULTILINGUAL,
             PRIORITY_CODES + listOf(
                 "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs",
-                "ca", "cs", "cy", "da", "el", "et", "eu", "fa", "fi", "fo", "gl", "gu",
+                "ca", "cs", "cy", "da", "de", "el", "es", "et", "eu", "fa", "fi", "fo", "fr", "gl", "gu",
                 "ha", "haw", "he", "hi", "hr", "ht", "hu", "hy", "id", "is", "it", "ja",
                 "jv", "ka", "kk", "km", "kn", "ko", "la", "lb", "ln", "lo", "lt", "lv",
                 "mg", "mi", "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "nn",
-                "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru", "sa", "sd", "si", "sk",
+                "no", "oc", "pa", "pl", "ps", "pt", "ro", "sa", "sd", "si", "sk",
                 "sl", "sn", "so", "sq", "sr", "su", "sv", "sw", "ta", "te", "tg", "th",
-                "tk", "tl", "tr", "tt", "uk", "ur", "uz", "vi", "yi", "yo", "zh",
+                "tk", "tl", "tr", "tt", "ur", "uz", "vi", "yi", "yo", "zh",
             ),
         )
     }

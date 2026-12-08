@@ -177,9 +177,8 @@ fun LicencesScreen(
         }
 
         // Hex credits both the long-press accent lists (#406) and the spatial autocorrect (#385):
-        // Hex's decoder, ported code, and where its two models come from. Google Books asks for
-        // the attribution, SCOWL's notice travels with its output, and fr.hextm, derived from
-        // Grammalecte's dictionary, is offered under the MPL 2.0.
+        // Hex's decoder, ported code, and where its model comes from. Google Books asks for
+        // the attribution, and SCOWL's notice travels with its output.
         LicenceBlock(
             name = "Hex",
             author = "Christopher Langton",
@@ -197,16 +196,6 @@ fun LicencesScreen(
             author = "Google",
             url = "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
             licenceText = GOOGLE_BOOKS_SPATIAL_NOTICE,
-            onLinkClick = openLink,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        LicenceBlock(
-            name = "Grammalecte (dictionnaire français)",
-            author = "Olivier R. and contributors",
-            url = "https://grammalecte.net",
-            licenceText = GRAMMALECTE_NOTICE,
             onLinkClick = openLink,
         )
 
@@ -351,20 +340,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 // Legal notices stay in English, like the other licences on this screen. The same text as iOS
 // (getdictus/dictus-ios#1013), whose models these are.
 private const val GOOGLE_BOOKS_SPATIAL_NOTICE =
-    "The keyboard's spatial autocorrect models (fr.hextm, en.hextm) are built from the Google Books " +
+    "The keyboard's spatial autocorrect model (en.hextm) is built from the Google Books " +
         "Ngram Viewer data, version 3 (2020-02-17), by Google, licensed under the Creative Commons " +
         "Attribution 3.0 Unported License (https://creativecommons.org/licenses/by/3.0/). Word and " +
         "word-pair counts are summed over 1980-2019 and kept only for words in the word lists below; " +
-        "the English model is Hex's, the French one Dictus's, built with Hex's script."
-
-private const val GRAMMALECTE_NOTICE =
-    "The French spatial autocorrect model (fr.hextm) keeps only the words the \"Classique\" French " +
-        "dictionary of Grammalecte accepts (LibreOffice's fr_FR dictionary, version 7.7). That " +
-        "dictionary is licensed under the Mozilla Public License, version 2.0 " +
-        "(https://mozilla.org/MPL/2.0/). Its source form is available at " +
-        "https://github.com/LibreOffice/dictionaries/tree/master/fr_FR. The model file fr.hextm, " +
-        "derived from it, is offered under the same licence; the script that builds it is " +
-        "tools/typing-model/build-typing-model.py in https://github.com/getdictus/dictus-ios."
+        "the model is Hex's, built with Hex's script."
 
 private const val SCOWL_INTRO =
     "The English spatial autocorrect model (en.hextm) keeps only the words of SCOWL (Spell Checker " +

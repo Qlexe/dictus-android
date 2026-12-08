@@ -67,13 +67,23 @@ class ReturnKeyStyleTest {
     }
 
     @Test
-    fun frenchLabels() {
-        assertEquals("retour", label(ReturnKeyRole.NEWLINE, SupportedLanguage.FRENCH))
-        assertEquals("envoyer", label(ReturnKeyRole.SEND, SupportedLanguage.FRENCH))
-        assertEquals("accéder", label(ReturnKeyRole.GO, SupportedLanguage.FRENCH))
-        assertEquals("rechercher", label(ReturnKeyRole.SEARCH, SupportedLanguage.FRENCH))
-        assertEquals("suivant", label(ReturnKeyRole.NEXT, SupportedLanguage.FRENCH))
-        assertEquals("OK", label(ReturnKeyRole.DONE, SupportedLanguage.FRENCH))
+    fun ukrainianLabels() {
+        assertEquals("ввід", label(ReturnKeyRole.NEWLINE, SupportedLanguage.UKRAINIAN))
+        assertEquals("надіслати", label(ReturnKeyRole.SEND, SupportedLanguage.UKRAINIAN))
+        assertEquals("перейти", label(ReturnKeyRole.GO, SupportedLanguage.UKRAINIAN))
+        assertEquals("пошук", label(ReturnKeyRole.SEARCH, SupportedLanguage.UKRAINIAN))
+        assertEquals("далі", label(ReturnKeyRole.NEXT, SupportedLanguage.UKRAINIAN))
+        assertEquals("готово", label(ReturnKeyRole.DONE, SupportedLanguage.UKRAINIAN))
+    }
+
+    @Test
+    fun russianLabels() {
+        assertEquals("ввод", label(ReturnKeyRole.NEWLINE, SupportedLanguage.RUSSIAN))
+        assertEquals("отправить", label(ReturnKeyRole.SEND, SupportedLanguage.RUSSIAN))
+        assertEquals("открыть", label(ReturnKeyRole.GO, SupportedLanguage.RUSSIAN))
+        assertEquals("поиск", label(ReturnKeyRole.SEARCH, SupportedLanguage.RUSSIAN))
+        assertEquals("далее", label(ReturnKeyRole.NEXT, SupportedLanguage.RUSSIAN))
+        assertEquals("готово", label(ReturnKeyRole.DONE, SupportedLanguage.RUSSIAN))
     }
 
     @Test
@@ -84,16 +94,6 @@ class ReturnKeyStyleTest {
         assertEquals("search", label(ReturnKeyRole.SEARCH, SupportedLanguage.ENGLISH))
         assertEquals("next", label(ReturnKeyRole.NEXT, SupportedLanguage.ENGLISH))
         assertEquals("done", label(ReturnKeyRole.DONE, SupportedLanguage.ENGLISH))
-    }
-
-    @Test
-    fun spanishAndGermanLabels() {
-        assertEquals("intro", label(ReturnKeyRole.NEWLINE, SupportedLanguage.SPANISH))
-        assertEquals("enviar", label(ReturnKeyRole.SEND, SupportedLanguage.SPANISH))
-        assertEquals("buscar", label(ReturnKeyRole.SEARCH, SupportedLanguage.SPANISH))
-        assertEquals("Eingabe", label(ReturnKeyRole.NEWLINE, SupportedLanguage.GERMAN))
-        assertEquals("Senden", label(ReturnKeyRole.SEND, SupportedLanguage.GERMAN))
-        assertEquals("Suchen", label(ReturnKeyRole.SEARCH, SupportedLanguage.GERMAN))
     }
 
     /** Every role has its own word in every language: none falls back to the plain key's. */

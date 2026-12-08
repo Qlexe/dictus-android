@@ -80,6 +80,9 @@ import timber.log.Timber
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
 
+/** Sideways travel on the space bar, in dp, that reads as a language switch. */
+private const val LANGUAGE_SWIPE_THRESHOLD_DP = 56
+
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
  * - a letter key's gesture starts only when its own finger lands, as the space bar's does. Off, a
@@ -162,6 +165,7 @@ fun KeyButton(
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    onSwipeLanguage: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -251,6 +255,7 @@ fun KeyButton(
     val currentOnSound = rememberUpdatedState(onSound)
     val currentOnTrackpadActiveChange = rememberUpdatedState(onTrackpadActiveChange)
     val currentOnTrackpadMove = rememberUpdatedState(onTrackpadMove)
+    val currentOnSwipeLanguage = rememberUpdatedState(onSwipeLanguage)
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentSwipeTyping = rememberUpdatedState(swipeTyping)
     val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
@@ -387,10 +392,12 @@ fun KeyButton(
                             ?: return@awaitPointerEventScope
 
                         var latestPositionX = pointer.position.x
+                        val startX = latestPositionX
                         var trackpadActive = false
                         var released = false
                         var tapSucceeded = !pointer.isConsumed
                         var shouldCommitSpace = false
+                        var languageSwipe: Int? = null
                         val motion = TrackpadMotionAccumulator(8.dp.toPx())
 
                         isPressed = true
@@ -423,6 +430,17 @@ fun KeyButton(
                                                     HapticHelper.performKeyHaptic(view)
                                                 }
                                             }
+                                        } else {
+                                            // A quick flick sideways while the trackpad has not
+                                            // armed switches the keyboard language: right for the
+                                            // next one, left for the previous.
+                                            val dx = latestPositionX - startX
+                                            if (languageSwipe == null && abs(dx) > LANGUAGE_SWIPE_THRESHOLD_DP.dp.toPx()) {
+                                                languageSwipe = if (dx > 0) 1 else -1
+                                                HapticHelper.performMicHaptic(view)
+                                                currentOnSwipeLanguage.value(languageSwipe)
+                                                released = true
+                                            }
                                         }
                                         if (!trackedPointer.pressed) {
                                             tapSucceeded = tapSucceeded &&
@@ -433,7 +451,7 @@ fun KeyButton(
                                     }
                                 }
                             }
-                            shouldCommitSpace = !trackpadActive && tapSucceeded
+                            shouldCommitSpace = !trackpadActive && tapSucceeded && languageSwipe == null
                         } finally {
                             activationJob.cancel()
                             isPressed = false

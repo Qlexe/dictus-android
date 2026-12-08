@@ -7,6 +7,5 @@ package dev.pivisolutions.dictus.ime.language
 object KeyboardPreferenceResolver {
     fun language(code: String?): SupportedLanguage = SupportedLanguage.fromCodeOrDefault(code)
 
-    fun usesFrenchAdaptiveKey(language: SupportedLanguage, layout: KeyboardLayout): Boolean =
-        language == SupportedLanguage.FRENCH && layout == KeyboardLayout.AZERTY
+    fun usesFrenchAdaptiveKey(language: SupportedLanguage, layout: KeyboardLayout): Boolean = false
 }

@@ -13,16 +13,14 @@ import org.junit.Test
 /**
  * The swipe decoder (#432) on the models the keyboard ships, ported from iOS `SwipeDecoderTests`
  * (getdictus/dictus-ios develop 48acfa2c, DictusCore/Tests/DictusCoreTests/SwipeDecoderTests.swift,
- * #948), itself from Hex (MIT, Copyright (c) 2026 Christopher Langton). The English and French
- * cases, English reading its contractions as on iOS (#432 part 5); Spanish, German and the
- * never-suggest hook come with later parts. The swipes are straight strokes through the key
- * centres of iOS's letter pages ([SwipeKeys]), as iOS draws them.
+ * #948), itself from Hex (MIT, Copyright (c) 2026 Christopher Langton). The English cases,
+ * English reading its contractions as on iOS (#432 part 5); the never-suggest hook comes with a
+ * later part. The swipes are straight strokes through the key centres of iOS's letter pages
+ * ([SwipeKeys]), as iOS draws them.
  */
 class SwipeDecoderTest {
     private val en = englishDecoder()
-    private val fr = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/fr.hextm"), "fr"))
     private val qwerty = SwipeKeys.letterPage("en")
-    private val azerty = SwipeKeys.letterPage("fr")
 
     private fun read(
         word: String,
@@ -48,22 +46,6 @@ class SwipeDecoderTest {
                 assertEquals("$word ($dx, $dy)", word, read(word, en, qwerty, dx = dx, dy = dy).first())
             }
         }
-    }
-
-    /** French on AZERTY: an accented letter is read on its base letter's key, and the apostrophe, which no swipe crosses, comes back for free. */
-    @Test
-    fun `french swipes read their words`() {
-        for (word in listOf("bonjour", "merci", "maison", "aujourd'hui", "français", "déjà", "être")) {
-            assertEquals(word, read(word, fr, azerty).first())
-        }
-        assertEquals("bonjour", read("bonjour", fr, azerty, dy = azerty.pitchY * 0.3).first())
-    }
-
-    /** One path, both readings: the accent is not on the path, only the word model tells them apart. */
-    @Test
-    fun `french accents are read beside their base letters`() {
-        assertTrue(read("tres", fr, azerty).take(2).contains("très"))
-        assertTrue(read("ete", fr, azerty).take(4).contains("été"))
     }
 
     @Test

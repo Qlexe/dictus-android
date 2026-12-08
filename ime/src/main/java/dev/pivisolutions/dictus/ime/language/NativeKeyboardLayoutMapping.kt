@@ -7,4 +7,5 @@ fun KeyboardLayout.toNativeTrieLayout(): TrieKeyboardLayout = when (this) {
     KeyboardLayout.AZERTY -> TrieKeyboardLayout.AZERTY
     KeyboardLayout.QWERTY -> TrieKeyboardLayout.QWERTY
     KeyboardLayout.QWERTZ -> TrieKeyboardLayout.QWERTZ
+    KeyboardLayout.JCUKEN -> TrieKeyboardLayout.JCUKEN
 }

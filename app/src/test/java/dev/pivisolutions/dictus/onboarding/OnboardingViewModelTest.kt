@@ -187,51 +187,51 @@ class OnboardingViewModelTest {
 
     @Test
     fun `language - the step opens on the phone's language`() = runTest(testDispatcher) {
-        val vm = onLanguageStep("de-DE", "en-US")
+        val vm = onLanguageStep("uk-UA", "en-US")
 
-        assertEquals(LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTZ), vm.languageSetup.value)
+        assertEquals(LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN), vm.languageSetup.value)
     }
 
     @Test
     fun `language - the step keeps a layout the user already chose`() = runTest(testDispatcher) {
-        fakeDataStore.edit { KeyboardLayoutPreference.setLayout(it, KeyboardLayout.QWERTY, SupportedLanguage.FRENCH) }
+        fakeDataStore.edit { KeyboardLayoutPreference.setLayout(it, KeyboardLayout.QWERTY, SupportedLanguage.UKRAINIAN) }
 
-        val vm = onLanguageStep("fr-FR")
+        val vm = onLanguageStep("uk-UA")
 
-        assertEquals(LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.QWERTY), vm.languageSetup.value)
+        assertEquals(LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.QWERTY), vm.languageSetup.value)
     }
 
     @Test
     fun `language - Continue saves the keyboard language and layout`() = runTest(testDispatcher) {
-        val vm = onLanguageStep("fr-FR")
-        vm.setKeyboardLanguage(SupportedLanguage.SPANISH)
-        vm.setKeyboardLayout(KeyboardLayout.AZERTY)
+        val vm = onLanguageStep("uk-UA")
+        vm.setKeyboardLanguage(SupportedLanguage.RUSSIAN)
+        vm.setKeyboardLayout(KeyboardLayout.QWERTY)
 
         vm.confirmLanguage()
         advanceUntilIdle()
 
         val prefs = fakeDataStore.data.first()
-        assertEquals("es", prefs[PreferenceKeys.KEYBOARD_LANGUAGE])
-        assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.layout(prefs, SupportedLanguage.SPANISH))
+        assertEquals("ru", prefs[PreferenceKeys.KEYBOARD_LANGUAGE])
+        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.layout(prefs, SupportedLanguage.RUSSIAN))
         assertEquals(null, prefs[PreferenceKeys.TRANSCRIPTION_LANGUAGE])
     }
 
     @Test
     fun `keyboard step - names the language and layout Continue saved (#378)`() = runTest(testDispatcher) {
         val vm = onLanguageStep("en-US")
-        vm.setKeyboardLanguage(SupportedLanguage.FRENCH)
-        vm.setKeyboardLayout(KeyboardLayout.AZERTY)
+        vm.setKeyboardLanguage(SupportedLanguage.UKRAINIAN)
+        vm.setKeyboardLayout(KeyboardLayout.QWERTY)
 
         vm.confirmLanguage()
         advanceUntilIdle()
 
-        assertEquals(LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY), vm.savedKeyboard.value)
+        assertEquals(LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.QWERTY), vm.savedKeyboard.value)
     }
 
     @Test
     fun `keyboard step - a relaunch names the saved choice, not the phone's language`() = runTest(testDispatcher) {
         fakeDataStore.edit {
-            LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTY).applyTo(it)
+            LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.QWERTY).applyTo(it)
             it[PreferenceKeys.ONBOARDING_STEP] = OnboardingStep.KeyboardSetup.storedName
         }
 
@@ -241,7 +241,7 @@ class OnboardingViewModelTest {
         )
         advanceUntilIdle()
 
-        assertEquals(LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTY), vm.savedKeyboard.value)
+        assertEquals(LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.QWERTY), vm.savedKeyboard.value)
     }
 
     @Test
@@ -389,7 +389,7 @@ class OnboardingViewModelTest {
     fun `language - nothing is saved before Continue`() = runTest(testDispatcher) {
         val vm = onLanguageStep("fr-FR")
 
-        vm.setKeyboardLanguage(SupportedLanguage.GERMAN)
+        vm.setKeyboardLanguage(SupportedLanguage.RUSSIAN)
         advanceUntilIdle()
 
         assertEquals(null, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_LANGUAGE])
@@ -399,13 +399,13 @@ class OnboardingViewModelTest {
     @Test
     fun `language - going back to the intro keeps the choices`() = runTest(testDispatcher) {
         val vm = onLanguageStep("fr-FR")
-        vm.setKeyboardLanguage(SupportedLanguage.GERMAN)
+        vm.setKeyboardLanguage(SupportedLanguage.RUSSIAN)
 
         vm.goBack()
         vm.advanceStep()
 
         assertEquals(OnboardingStep.Language, vm.currentStep.value)
-        assertEquals(SupportedLanguage.GERMAN, vm.languageSetup.value?.language)
+        assertEquals(SupportedLanguage.RUSSIAN, vm.languageSetup.value?.language)
     }
 
     // --- SavedStateHandle restoration ---

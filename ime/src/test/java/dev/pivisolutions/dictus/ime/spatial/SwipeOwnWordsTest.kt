@@ -15,22 +15,22 @@ import org.junit.Test
  * iOS's contact « Zofiak » is a one-word text replacement here, Android's lexicon.
  */
 class SwipeOwnWordsTest {
-    private val fr = TypingModel.file(File("src/main/assets/spatial/fr.hextm"), "fr")
+    private val en = TypingModel.file(File("src/main/assets/spatial/en.hextm"), "en")
 
     private fun lexicon(vararg entries: Pair<String, String>) =
         SwipeLexicon(entries.map { (shortcut, phrase) -> TextReplacements.Entry(shortcut, phrase) })
 
     /** What a swipe through [word]'s keys types mid-sentence after [previous], as the keyboard reads and writes it. */
     private fun swiped(word: String, previous: String, lexicon: SwipeLexicon = SwipeLexicon.EMPTY): List<String> {
-        val decoder = SwipeDecoder(fr)
+        val decoder = SwipeDecoder(en)
         decoder.extraWords = SwipeDecoder.ExtraWords().apply {
-            SwipeOwnWords.add(SwipeOwnWords.words(emptyMap(), lexicon.lowercasedWords), this, fr)
+            SwipeOwnWords.add(SwipeOwnWords.words(emptyMap(), lexicon.lowercasedWords), this, en)
         }
-        val keys = SwipeKeys.letterPage("fr")
+        val keys = SwipeKeys.letterPage("en")
         return decoder.decode(SwipeDecoderTest.through(word, keys), null, keys, previous, limit = 4).map { reading ->
             val written = SwipeOwnWords.written(
                 reading.text,
-                lexiconDecision = { lexicon.decision(it) { w -> fr.index(w.lowercase()) >= 0 } },
+                lexiconDecision = { lexicon.decision(it) { w -> en.index(w.lowercase()) >= 0 } },
                 learned = { null },
             )
             SwipeTypingText.cased(written, capital = false, capsLock = false)
@@ -40,15 +40,15 @@ class SwipeOwnWordsTest {
     /** iOS `testAContactNameSwipesInItsCasing`: a word of the lexicon the model lacks swipes in its casing at its first use. */
     @Test
     fun `a lexicon word swipes in its casing`() {
-        assertEquals("Zofiak", swiped("zofiak", "avec", lexicon("Zofiak" to "Zofiak")).first())
-        assertFalse("without it, no such word", swiped("zofiak", "avec").any { it.lowercase() == "zofiak" })
+        assertEquals("Zofiak", swiped("zofiak", "with", lexicon("Zofiak" to "Zofiak")).first())
+        assertFalse("without it, no such word", swiped("zofiak", "with").any { it.lowercase() == "zofiak" })
     }
 
     /** iOS `testAnAppNameSwipesInItsCasing`. */
     @Test
     fun `an app name swipes in its casing`() {
-        assertEquals("WhatsApp", swiped("whatsapp", "sur").first())
-        assertEquals("Dictus", swiped("dictus", "avec").first())
+        assertEquals("WhatsApp", swiped("whatsapp", "on").first())
+        assertEquals("Dictus", swiped("dictus", "with").first())
     }
 
     /** iOS `testAWordWithInnerCapitalsKeepsThemAtTheStartOfASentence`, its casing half. */
@@ -79,7 +79,7 @@ class SwipeOwnWordsTest {
     @Test
     fun `the model's own words are not read twice`() {
         val extra = SwipeDecoder.ExtraWords()
-        SwipeOwnWords.add(listOf("bonjour", "zofiak"), extra, fr)
+        SwipeOwnWords.add(listOf("google", "zofiak"), extra, en)
         assertEquals("a model word keeps the model's own cost", listOf("zofiak"), extra.texts)
         assertEquals(listOf(SwipeDecoder.OWN_WORD_COST), extra.costs)
     }
@@ -87,12 +87,12 @@ class SwipeOwnWordsTest {
     /** iOS `testWithNoOwnWordTheReadingsAreUnchanged`. */
     @Test
     fun `with no own word the readings are unchanged`() {
-        val plain = SwipeDecoder(fr)
-        val synced = SwipeDecoder(fr).apply {
-            extraWords = SwipeDecoder.ExtraWords().apply { SwipeOwnWords.add(emptyList(), this, fr) }
+        val plain = SwipeDecoder(en)
+        val synced = SwipeDecoder(en).apply {
+            extraWords = SwipeDecoder.ExtraWords().apply { SwipeOwnWords.add(emptyList(), this, en) }
         }
-        val keys = SwipeKeys.letterPage("fr")
-        for (word in listOf("bonjour", "merci", "maison", "pour")) {
+        val keys = SwipeKeys.letterPage("en")
+        for (word in listOf("hello", "the", "keyboard", "people")) {
             val path = SwipeDecoderTest.through(word, keys)
             assertEquals(word, plain.decode(path, null, keys, null, limit = 8), synced.decode(path, null, keys, null, limit = 8))
         }
@@ -101,12 +101,12 @@ class SwipeOwnWordsTest {
     /** iOS `testWritingFollowsTheLexiconThenTheAdoptedLearnedWord`. */
     @Test
     fun `writing follows the lexicon then the adopted learned word`() {
-        val lexicon = lexicon("Pierre" to "Pierre", "qqc" to "quelque chose")
+        val lexicon = lexicon("Pierre" to "Pierre", "omw" to "on my way")
         fun written(reading: String, dictionary: Set<String> = emptySet(), learned: Map<String, SwipeOwnWords.Learned> = emptyMap()) =
             SwipeOwnWords.written(reading, { lexicon.decision(it) { w -> w in dictionary } }, { learned[it] })
         assertEquals("a lexicon word the dictionary lacks takes its casing", "Pierre", written("pierre"))
-        assertEquals("« une pierre » stays, as when tapped", "pierre", written("pierre", dictionary = setOf("pierre")))
-        assertEquals("a shortcut is not expanded by a swipe", "qqc", written("qqc"))
+        assertEquals("« a pierre » stays, as when tapped", "pierre", written("pierre", dictionary = setOf("pierre")))
+        assertEquals("a shortcut is not expanded by a swipe", "omw", written("omw"))
         assertEquals("iPhone", written("iphone"))
         assertEquals("Apple", written("apple", learned = mapOf("apple" to SwipeOwnWords.Learned(2, "Apple"))))
         assertEquals("a casing learned once is not a swipe's to apply", "apple", written("apple", learned = mapOf("apple" to SwipeOwnWords.Learned(1, "Apple"))))

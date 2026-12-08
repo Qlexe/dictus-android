@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CorrectionContextExtractorTest {
-    private val language = CorrectionLanguageIdentity(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY)
+    private val language = CorrectionLanguageIdentity(SupportedLanguage.ENGLISH, KeyboardLayout.AZERTY)
 
     @Test
     fun `extracts exactly one complete Unicode word before current token`() {

@@ -143,8 +143,8 @@ class FrenchAGraveTest {
     }
 
     @Test
-    fun `only french has a contextual homograph`() {
-        for (language in SupportedLanguage.entries.filter { it != SupportedLanguage.FRENCH }) {
+    fun `no registered language has a contextual homograph`() {
+        for (language in SupportedLanguage.entries) {
             assertTrue(language.code, language.profile.contextualHomographs.isEmpty())
         }
     }

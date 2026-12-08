@@ -91,10 +91,10 @@ class NativeTrieSuggestionEngineTest {
 
     /** #134: the bar's language switch must bring that language's own layout, not the last one. */
     @Test
-    fun `cycling from French to English opens English on its own layout`() = runTest(dispatcher) {
+    fun `cycling from Ukrainian to English opens English on its own layout`() = runTest(dispatcher) {
         dataStore.edit {
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr"
-            it[PreferenceKeys.KEYBOARD_LAYOUT] = "azerty"
+            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk"
+            it[PreferenceKeys.KEYBOARD_LAYOUT] = "jcuken"
             it[PreferenceKeys.HAS_COMPLETED_ONBOARDING] = true
         }
         val opener = FakeOpener(
@@ -110,7 +110,7 @@ class NativeTrieSuggestionEngineTest {
         assertEquals(KeyboardLayout.QWERTY, engine.activation.value?.layout)
         assertEquals(
             listOf(
-                OpenRequest("fr_spellcheck.dict", TrieKeyboardLayout.AZERTY),
+                OpenRequest("uk_spellcheck.dict", TrieKeyboardLayout.JCUKEN),
                 OpenRequest("en_spellcheck.dict", TrieKeyboardLayout.QWERTY),
             ),
             opener.requests,
@@ -118,66 +118,66 @@ class NativeTrieSuggestionEngineTest {
     }
 
     @Test
-    fun `Spanish activation publishes matching profile assets and QWERTY default atomically`() =
+    fun `Ukrainian activation publishes matching profile assets and JCUKEN default atomically`() =
         runTest(dispatcher) {
-            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "es" }
-            val opener = FakeOpener(mutableListOf(Result.success(FakeHandle(hasNgram = true))))
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
+            val opener = FakeOpener(mutableListOf(Result.success(FakeHandle())))
             val engine = createEngine(opener)
             advanceUntilIdle()
 
             val activation = requireNotNull(engine.activation.value)
-            assertEquals(SupportedLanguage.SPANISH, activation.language)
-            assertEquals(KeyboardLayout.QWERTY, activation.layout)
-            assertEquals("es_spellcheck.dict", activation.profile.nativeDictionaryAssetName)
-            assertTrue(activation.hasNgram)
+            assertEquals(SupportedLanguage.UKRAINIAN, activation.language)
+            assertEquals(KeyboardLayout.JCUKEN, activation.layout)
+            assertEquals("uk_spellcheck.dict", activation.profile.nativeDictionaryAssetName)
+            assertFalse(activation.hasNgram)
             assertEquals(
-                OpenRequest("es_spellcheck.dict", TrieKeyboardLayout.QWERTY),
+                OpenRequest("uk_spellcheck.dict", TrieKeyboardLayout.JCUKEN),
                 opener.requests.single(),
             )
         }
 
     @Test
-    fun `German activation publishes matching profile assets and QWERTZ default atomically`() =
+    fun `Russian activation publishes matching profile assets and JCUKEN default atomically`() =
         runTest(dispatcher) {
-            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "de" }
-            val opener = FakeOpener(mutableListOf(Result.success(FakeHandle(hasNgram = true))))
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "ru" }
+            val opener = FakeOpener(mutableListOf(Result.success(FakeHandle())))
             val engine = createEngine(opener)
             advanceUntilIdle()
 
             val activation = requireNotNull(engine.activation.value)
-            assertEquals(SupportedLanguage.GERMAN, activation.language)
-            assertEquals(KeyboardLayout.QWERTZ, activation.layout)
-            assertEquals("de_spellcheck.dict", activation.profile.nativeDictionaryAssetName)
-            assertTrue(activation.hasNgram)
+            assertEquals(SupportedLanguage.RUSSIAN, activation.language)
+            assertEquals(KeyboardLayout.JCUKEN, activation.layout)
+            assertEquals("ru_spellcheck.dict", activation.profile.nativeDictionaryAssetName)
+            assertFalse(activation.hasNgram)
             assertEquals(
-                OpenRequest("de_spellcheck.dict", TrieKeyboardLayout.QWERTZ),
+                OpenRequest("ru_spellcheck.dict", TrieKeyboardLayout.JCUKEN),
                 opener.requests.single(),
             )
         }
 
     @Test
     fun `failed switch retains the previous complete activation and handle`() = runTest(dispatcher) {
-        val french = FakeHandle(prefix = listOf("bonjour"))
-        val opener = FakeOpener(mutableListOf(Result.success(french), Result.failure(Error("no en"))))
+        val english = FakeHandle(prefix = listOf("hello"))
+        val opener = FakeOpener(mutableListOf(Result.success(english), Result.failure(Error("no uk"))))
         val engine = createEngine(opener)
         advanceUntilIdle()
         val initial = requireNotNull(engine.activation.value)
 
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
         advanceUntilIdle()
 
         assertSame(initial, engine.activation.value)
-        assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
-        assertEquals(listOf("bonjour"), engine.getSuggestions("bo"))
-        assertEquals(0, french.closeCount)
+        assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
+        assertEquals(listOf("hello"), engine.getSuggestions("he"))
+        assertEquals(0, english.closeCount)
     }
 
     @Test
     fun `stale rapid switch cannot replace newer activation and stale handle closes once`() =
         runTest(dispatcher) {
-            val french = FakeHandle(prefix = listOf("bonjour"))
-            val stale = FakeHandle(prefix = listOf("hello"))
-            val newest = FakeHandle(prefix = listOf("bonne"))
+            val english = FakeHandle(prefix = listOf("hello"))
+            val stale = FakeHandle(prefix = listOf("bonjour"))
+            val newest = FakeHandle(prefix = listOf("hey"))
             val staleStarted = CountDownLatch(1)
             val releaseStale = CountDownLatch(1)
             val allOpened = CountDownLatch(3)
@@ -185,7 +185,7 @@ class NativeTrieSuggestionEngineTest {
             val opener = object : NativeTrieOpener {
                 override fun open(assetName: String, layout: TrieKeyboardLayout): NativeTrieHandle {
                     return when (calls.incrementAndGet()) {
-                        1 -> french
+                        1 -> english
                         2 -> {
                             staleStarted.countDown()
                             check(releaseStale.await(5, TimeUnit.SECONDS))
@@ -205,10 +205,10 @@ class NativeTrieSuggestionEngineTest {
                 runCurrent()
                 while (engine.activation.value == null) Thread.yield()
 
-                dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+                dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk" }
                 runCurrent()
                 assertTrue(staleStarted.await(5, TimeUnit.SECONDS))
-                dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
+                dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
                 runCurrent()
                 releaseStale.countDown()
                 assertTrue(allOpened.await(5, TimeUnit.SECONDS))
@@ -217,8 +217,8 @@ class NativeTrieSuggestionEngineTest {
                 // so a task queued now runs only after the newest one has been published.
                 executor.submit {}.get(5, TimeUnit.SECONDS)
 
-                assertEquals(SupportedLanguage.FRENCH, engine.activation.value?.language)
-                assertEquals(listOf("bonne"), engine.getSuggestions("bo"))
+                assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
+                assertEquals(listOf("hey"), engine.getSuggestions("he"))
                 assertEquals(1, stale.closeCount)
             } finally {
                 releaseStale.countDown()
@@ -399,108 +399,6 @@ class NativeTrieSuggestionEngineTest {
             }
         }
 
-    /** Types [letters] through the shift logic of KeyboardScreen (one-shot shift, no autocap mid-word). */
-    private fun typeLetters(start: ShiftState, letters: String): String {
-        var state = start
-        return buildString {
-            letters.forEach { letter ->
-                append(if (state.isShifted) letter.uppercaseChar() else letter)
-                state = state.afterLetterTyped().afterAutoCapCheck(
-                    AutoCapitalization.shouldCapitalize(AutoCapMode.SENTENCES, this),
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `German profile corrections cover required collapses and protect absent or non-dominant words`() =
-        runTest(dispatcher) {
-            dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "de" }
-            val scores = mapOf(
-                "tür" to 50_751, "mädchen" to 49_962, "können" to 55_946,
-                "straße" to 48_560, "weiss" to 41_500, "weiß" to 52_401,
-                "groß" to 48_586,
-                "schon" to 56_001, "schön" to 48_916,
-                "muss" to 53_572, "muß" to 50_340,
-            )
-            val handle = FakeHandle(
-                knownWords = scores.keys,
-                frequencies = scores,
-                rawMaxFrequency = 1_382_028_889L,
-            )
-            val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-            advanceUntilIdle()
-
-            mapOf(
-                "tuer" to "tür", "maedchen" to "mädchen", "koennen" to "können",
-                "strasse" to "straße", "weiss" to "weiß", "gross" to "groß",
-            ).forEach { (input, correction) ->
-                engine.requestSuggestions(input)
-                advanceUntilIdle()
-                assertEquals(correction, engine.suggestionResults.value.primaryCorrection)
-                assertEquals(input == "weiss", engine.suggestionResults.value.knownInputDominance)
-            }
-
-            listOf("bauer", "schon", "muss").forEach { input ->
-                engine.requestSuggestions(input)
-                advanceUntilIdle()
-                assertEquals(input, null, engine.suggestionResults.value.primaryCorrection)
-                assertTrue(!engine.suggestionResults.value.knownInputDominance)
-            }
-        }
-
-    /**
-     * #393: the whole token went to the corrector, so `j'ai` became `jais`. The fuzzy lists are
-     * what the native French trie returns for the whole token (host probe, issue #393).
-     */
-    @Test
-    fun `a correct French elision is kept whole`() = runTest(dispatcher) {
-        val engine = frenchElisionEngine()
-
-        listOf("j'ai", "J'ai", "c'est", "C'est", "l'homme", "qu'il", "l’homme").forEach { typed ->
-            assertEquals(typed, null, engine.correctionOnSpace(typed))
-        }
-    }
-
-    /** Words the dictionary holds with their apostrophe are looked up whole, never split. */
-    @Test
-    fun `dictionary words with an apostrophe stay as typed`() = runTest(dispatcher) {
-        val engine = frenchElisionEngine()
-
-        listOf("d'abord", "aujourd'hui", "jusqu'à").forEach { typed ->
-            assertEquals(typed, null, engine.correctionOnSpace(typed))
-        }
-    }
-
-    @Test
-    fun `a typo after an elision is corrected and the prefix is kept`() = runTest(dispatcher) {
-        val engine = frenchElisionEngine()
-
-        mapOf(
-            "l'hmome" to "l'homme",
-            "L'hmome" to "L'homme",
-            "l’hmome" to "l’homme",
-            "j'ao" to "j'ai",
-            "qu'ik" to "qu'il",
-            "s'ik" to "s'il",
-            "d'abird" to "d'abord",
-            "l'hotrl" to "l'hôtel",
-        ).forEach { (typed, expected) ->
-            assertEquals(typed, expected, engine.correctionOnSpace(typed))
-        }
-    }
-
-    /** dictus-ios ElisionOnsetTests: French never elides before a consonant. */
-    @Test
-    fun `a correction after an elision never starts with a consonant`() = runTest(dispatcher) {
-        val engine = frenchElisionEngine()
-
-        listOf("d'cirre", "d'vptre").forEach { typed ->
-            assertEquals(typed, null, engine.correctionOnSpace(typed))
-            assertTrue(typed, engine.suggestionResults.value.suggestions.none { it.startsWith("d'v") })
-        }
-    }
-
     /** Only an elision prefix is split off: an English contraction typo is corrected whole. */
     @Test
     fun `an apostrophe word without an elision prefix is corrected whole`() = runTest(dispatcher) {
@@ -516,158 +414,17 @@ class NativeTrieSuggestionEngineTest {
         assertEquals("it's", engine.correctionOnSpace("it'z"))
     }
 
-    /** #436: the elision rules keep a correct elision and correct a typo after it as before. */
-    @Test
-    fun `the elision rules keep every correct elision`() = runTest(dispatcher) {
-        val engine = frenchElisionEngine()
-
-        listOf("j'ai", "J'ai", "c'est", "l'homme", "qu'il", "l’homme", "d'abord", "aujourd'hui", "jusqu'à")
-            .forEach { typed -> assertEquals(typed, null, engine.correctionOnSpace(typed)) }
-        mapOf("l'hmome" to "l'homme", "j'ao" to "j'ai", "qu'ik" to "qu'il").forEach { (typed, expected) ->
-            assertEquals(typed, expected, engine.correctionOnSpace(typed))
+    /** Types [letters] through the shift logic of KeyboardScreen (one-shot shift, no autocap mid-word). */
+    private fun typeLetters(start: ShiftState, letters: String): String {
+        var state = start
+        return buildString {
+            letters.forEach { letter ->
+                append(if (state.isShifted) letter.uppercaseChar() else letter)
+                state = state.afterLetterTyped().afterAutoCapCheck(
+                    AutoCapitalization.shouldCapitalize(AutoCapMode.SENTENCES, this),
+                )
+            }
         }
-    }
-
-    /**
-     * #436, iOS #1079: the letter before the apostrophe. Before #436 the whole word went to the
-     * corrector, which dropped the prefix (`k'ai` gave `ai`, `f'accord` gave `accord`) or found
-     * nothing (`k'experiece` stayed), as the French trie answers on the host probe of #436.
-     */
-    @Test
-    fun `the letter before the apostrophe is corrected`() = runTest(dispatcher) {
-        val engine = elisionLetterEngine()
-
-        mapOf(
-            "k'experiece" to "l'expérience",
-            "K'experiece" to "L'expérience",
-            "k'ai" to "l'ai",
-            "f'accord" to "d'accord",
-        ).forEach { (typed, expected) ->
-            assertEquals(typed, expected, engine.correctionOnSpace(typed))
-            assertEquals(typed, true, engine.suggestionResults.value.ruleCorrection)
-        }
-    }
-
-    /** The words before choose the elision; without them, the more frequent one (l' before j'). */
-    @Test
-    fun `the previous word picks the letter before the apostrophe, never j after je`() = runTest(dispatcher) {
-        val engine = elisionLetterEngine()
-
-        assertEquals("l'ai", engine.correctionOnSpace("k'ai"))
-        assertEquals("j'ai", engine.correctionOnSpace("k'ai", previousText = "et "))
-        assertEquals("l'ai", engine.correctionOnSpace("k'ai", previousText = "je "))
-        // The words before chose the reading: their identity goes with it, so a changed text is caught.
-        engine.correctionOnSpace("k'ai", previousText = "et ")
-        assertEquals(
-            correctionContext("et k'ai", "k'ai").identity,
-            engine.suggestionResults.value.contextIdentity,
-        )
-    }
-
-    /** A name and spoken French's own elisions are left to the trie (guards of #436). */
-    @Test
-    fun `a name or a spoken elision is not read as a slip`() = runTest(dispatcher) {
-        val engine = elisionLetterEngine()
-
-        listOf("O'Neill", "y'en", "p'tite").forEach { typed ->
-            assertEquals(typed, null, engine.correctionOnSpace(typed))
-        }
-    }
-
-    /** iOS #1079: before #436, each piece being valid, `c'c'est` was kept. */
-    @Test
-    fun `a doubled elision is undone`() = runTest(dispatcher) {
-        val engine = elisionLetterEngine()
-
-        mapOf("c'c'est" to "c'est", "C'c'est" to "C'est", "c'c'etait" to "c'était").forEach { (typed, expected) ->
-            assertEquals(typed, expected, engine.correctionOnSpace(typed))
-        }
-        // Undoing the doubled elision never writes one before a consonant.
-        assertEquals(null, engine.correctionOnSpace("d'd'vptre"))
-    }
-
-    /** iOS #1108: before #436, `L'IA` gave `L'AI` and `d'UX` gave `d'un` here. */
-    @Test
-    fun `an acronym after an elision is kept`() = runTest(dispatcher) {
-        val engine = elisionLetterEngine()
-
-        listOf("L'IA", "d'UX").forEach { typed ->
-            assertEquals(typed, null, engine.correctionOnSpace(typed))
-            assertEquals(typed, true, engine.suggestionResults.value.ruleCorrection)
-        }
-        // Not an acronym: still corrected.
-        assertEquals("L'ai", engine.correctionOnSpace("L'ia"))
-    }
-
-    /** English has no elision: the rules change nothing there. */
-    @Test
-    fun `the elision rules leave English alone`() = runTest(dispatcher) {
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
-        val handle = FakeHandle(
-            knownWords = setOf("don't"),
-            fuzzyByWord = mapOf("din't" to listOf("don't"), "k'ai" to listOf("kai")),
-        )
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-        advanceUntilIdle()
-
-        assertEquals("don't", engine.correctionOnSpace("din't"))
-        assertEquals("kai", engine.correctionOnSpace("k'ai"))
-    }
-
-    private suspend fun TestScope.elisionLetterEngine(): NativeTrieSuggestionEngine {
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
-        val handle = FakeHandle(
-            // `en`, `otite`, `oeil`: without the guards, `y'en`, `p'tite` and `O'Neill` would read
-            // as `t'en`, `l'otite` and `L'oeil`, as they did on the real dictionary (#436).
-            knownWords = setOf("ai", "est", "était", "accord", "expérience", "d'accord", "en"),
-            hasNgram = true,
-            fuzzyByWord = mapOf(
-                "experiece" to listOf("expérience"),
-                "Experiece" to listOf("expérience"),
-                "etait" to listOf("était"),
-                "IA" to listOf("ai"),
-                "ia" to listOf("ai"),
-                "UX" to listOf("un"),
-                "k'ai" to listOf("ai"),
-                "f'accord" to listOf("accord"),
-                "tite" to listOf("otite"),
-                "neill" to listOf("oeil"),
-            ),
-            scores = mapOf("et" to mapOf("j'ai" to 5)),
-        )
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-        advanceUntilIdle()
-        return engine
-    }
-
-    private suspend fun TestScope.frenchElisionEngine(): NativeTrieSuggestionEngine {
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
-        val handle = FakeHandle(
-            knownWords = setOf(
-                "ai", "est", "homme", "il", "abord", "hôtel", "d'abord", "aujourd'hui", "jusqu'à",
-            ),
-            fuzzyByWord = mapOf(
-                "j'ai" to listOf("jais"),
-                "J'ai" to listOf("jais"),
-                "c'est" to listOf("brest", "best", "test"),
-                "C'est" to listOf("brest", "best", "test"),
-                "l'homme" to listOf("homme"),
-                "l’homme" to listOf("homme"),
-                "qu'il" to listOf("quil"),
-                // `homme` first: two swapped letters are a cheap fix, and a French word of 5 letters
-                // or more is not replaced at 1.4 (#435). `nomme` is still dropped after `l'`.
-                "hmome" to listOf("homme", "nomme", "home"),
-                "ao" to listOf("ai", "au", "a", "si"),
-                "ik" to listOf("il", "ok", "un", "on", "in"),
-                "abird" to listOf("abord", "bord", "abris"),
-                "hotrl" to listOf("hôtel", "notre", "hôte"),
-                "cirre" to listOf("votre", "vitre", "corde", "cidre", "cire", "dire"),
-                "vptre" to listOf("votre", "notre", "vitre", "vôtre", "voter", "cotre"),
-            ),
-        )
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-        advanceUntilIdle()
-        return engine
     }
 
     /** What Space writes, as AutocorrectInputCoordinator decides it: nothing for a known word. */
@@ -1160,27 +917,10 @@ class NativeTrieSuggestionEngineTest {
             }
     }
 
-    // #435 (iOS #1078): everyday French words, always on for a French keyboard.
-
     /** `kiffe` as the trie reads it on develop: `livre`, three keys away, at 1.26. */
     private fun kiffeHandle() = FakeHandle(
         corrections = listOf(correction("livre", 1.26, 50_000), correction("kif", 1.60, 20_000)),
     )
-
-    @Test
-    fun `slang is kept as typed on a French keyboard`() = runTest(dispatcher) {
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
-        advanceUntilIdle()
-
-        listOf("kiffe", "Kiffe", "j'kiffe", "chelou").forEach { typed ->
-            engine.requestSuggestions(typed)
-            advanceUntilIdle()
-            val result = engine.suggestionResults.value
-            assertEquals(typed, null, result.primaryCorrection)
-            // A rule's answer: the spatial decoder leaves it alone, as an app name.
-            assertTrue(typed, result.ruleCorrection)
-        }
-    }
 
     @Test
     fun `a dear correction of a long unknown word is only offered`() = runTest(dispatcher) {
@@ -1215,20 +955,6 @@ class NativeTrieSuggestionEngineTest {
 
         assertEquals("table", cheap.suggestionResults.value.primaryCorrection)
         assertEquals("truc", dear.suggestionResults.value.primaryCorrection)
-    }
-
-    @Test
-    fun `everyday French words change nothing on an English keyboard`() = runTest(dispatcher) {
-        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
-        advanceUntilIdle()
-        assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
-
-        listOf("kiffe", "kiffw").forEach { typed ->
-            engine.requestSuggestions(typed)
-            advanceUntilIdle()
-            assertEquals(typed, "livre", engine.suggestionResults.value.primaryCorrection)
-        }
     }
 
     @Test
@@ -1482,20 +1208,6 @@ class NativeTrieSuggestionEngineTest {
     }
 
     @Test
-    fun `the words before choosing a spelling are a rule the decoder never reads`() = runTest(dispatcher) {
-        val handle = FakeHandle(knownWords = setOf("a", "à", "ma", "m'a"))
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-        advanceUntilIdle()
-
-        val elided = engine.result("ma", "il ma")
-        assertEquals("m'a", elided.primaryCorrection)
-        assertTrue(elided.ruleCorrection)
-        val accented = engine.result("a", "je vais a")
-        assertEquals("à", accented.primaryCorrection)
-        assertTrue(accented.ruleCorrection)
-    }
-
-    @Test
     fun `Discord kept as typed is a rule the decoder never reads`() = runTest(dispatcher) {
         val handle = FakeHandle(corrections = listOf(correction("discard", 0.5, 39_806)))
         val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
@@ -1523,36 +1235,6 @@ class NativeTrieSuggestionEngineTest {
     }
 
     @Test
-    fun `an accent rule is a rule the decoder never reads, also when it keeps the word`() =
-        runTest(dispatcher) {
-            val handle = FakeHandle(
-                knownWords = setOf("très", "réserve", "réservé"),
-                frequencies = mapOf("très" to 40_000, "réserve" to 33_835, "réservé" to 31_794),
-                corrections = listOf(correction("réserve", 0.15, 33_835), correction("réservé", 0.30, 31_794)),
-            )
-            val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-            advanceUntilIdle()
-
-            val corrected = engine.result("tres")
-            assertEquals("très", corrected.primaryCorrection)
-            assertTrue(corrected.ruleCorrection)
-            val kept = engine.result("reserve")
-            assertTrue(kept.keepsTypedWord)
-            assertTrue(kept.ruleCorrection)
-        }
-
-    @Test
-    fun `a contraction is a rule the decoder never reads`() = runTest(dispatcher) {
-        val handle = FakeHandle(knownWords = setOf("est", "c'est"), fuzzy = listOf("cent"))
-        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
-        advanceUntilIdle()
-
-        val result = engine.result("cest")
-        assertEquals("c'est", result.primaryCorrection)
-        assertTrue(result.ruleCorrection)
-    }
-
-    @Test
     fun `the trie's own reading is weighed against the decoder`() = runTest(dispatcher) {
         val handle = FakeHandle(corrections = listOf(correction("table", 1.0, 40_000)))
         val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
@@ -1574,8 +1256,8 @@ class NativeTrieSuggestionEngineTest {
         text: String,
         currentWord: String,
         language: CorrectionLanguageIdentity = CorrectionLanguageIdentity(
-            SupportedLanguage.FRENCH,
-            KeyboardLayout.AZERTY,
+            SupportedLanguage.ENGLISH,
+            KeyboardLayout.QWERTY,
         ),
     ): CorrectionContext = requireNotNull(
         CorrectionContextExtractor.extract(
@@ -1605,7 +1287,6 @@ class NativeTrieSuggestionEngineTest {
             return results.removeAt(0).getOrThrow()
         }
     }
-
 
     private class FakeHandle(
         private val knownWords: Set<String> = emptySet(),

@@ -14,28 +14,28 @@ class DictationContextTest {
     @Test
     fun `the stored language and the keyboard language are read from the snapshot`() {
         val prefs = preferencesOf(
-            PreferenceKeys.TRANSCRIPTION_LANGUAGE to "de",
+            PreferenceKeys.TRANSCRIPTION_LANGUAGE to "ru",
             PreferenceKeys.KEYBOARD_LANGUAGE to "en",
         )
 
         assertEquals(
-            DictationContext("de", "de", "en", DictationSource.KEYBOARD),
-            DictationContext.from(prefs, sttLanguage = "de", source = DictationSource.KEYBOARD),
+            DictationContext("ru", "ru", "en", DictationSource.KEYBOARD),
+            DictationContext.from(prefs, sttLanguage = "ru", source = DictationSource.KEYBOARD),
         )
     }
 
     @Test
-    fun `missing preferences follow the keyboard, French by default`() {
+    fun `missing preferences follow the keyboard, English by default`() {
         assertEquals(
-            DictationContext("fr", TranscriptionLanguage.FOLLOW, "fr", DictationSource.APP),
-            DictationContext.from(emptyPreferences(), sttLanguage = "fr", source = DictationSource.APP),
+            DictationContext("en", TranscriptionLanguage.FOLLOW, "en", DictationSource.APP),
+            DictationContext.from(emptyPreferences(), sttLanguage = "en", source = DictationSource.APP),
         )
     }
 
     @Test
     fun `in follow mode the engine language and the logged keyboard language are the keyboard's`() {
-        // The Pixel check of #292: FR then DE keyboard, sttLanguageCode fr then de.
-        for (keyboard in listOf("fr", "de")) {
+        // The Pixel check of #292: UK then RU keyboard, sttLanguageCode uk then ru.
+        for (keyboard in listOf("uk", "ru")) {
             val prefs = preferencesOf(
                 PreferenceKeys.TRANSCRIPTION_LANGUAGE to TranscriptionLanguage.FOLLOW,
                 PreferenceKeys.KEYBOARD_LANGUAGE to keyboard,

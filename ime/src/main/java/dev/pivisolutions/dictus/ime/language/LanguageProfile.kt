@@ -48,6 +48,7 @@ enum class KeyboardLayout(val persistedValue: String) {
     AZERTY("azerty"),
     QWERTY("qwerty"),
     QWERTZ("qwertz"),
+    JCUKEN("jcuken"),
     ;
 
     companion object {

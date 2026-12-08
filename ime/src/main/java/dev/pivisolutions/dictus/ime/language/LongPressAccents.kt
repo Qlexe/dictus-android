@@ -127,6 +127,16 @@ object LongPressAccents {
     /** The letters Apple's German layout has keys for. */
     val germanLettersWithOwnKey: List<String> = listOf("ä", "ö", "ü")
 
+    /** Apple's Ukrainian keyboard, ЙЦУКЕН: ґ is held on г, its only variant. */
+    val ukrainian: Map<String, List<String>> = mapOf(
+        "г" to listOf("ґ"),
+    )
+
+    /** Apple's Russian keyboard, ЙЦУКЕН: ё is held on е, its only variant. */
+    val russian: Map<String, List<String>> = mapOf(
+        "е" to listOf("ё"),
+    )
+
     /**
      * What a held letter offers in [profile]'s language on [layout], keyed by lowercase base
      * letter, variants only, lowercase.

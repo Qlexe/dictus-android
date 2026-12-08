@@ -20,7 +20,7 @@ private val BilingualCheck.Decision.written: String?
 /** iOS `BilingualCheckSplitTests` (dictus-ios #1086): the active language never splits a word the other has. */
 class BilingualCheckSplitTest {
 
-    private val french = ShippedDictionaries.french.with(
+    private val nonEnglish = ShippedDictionaries.ukrainian.with(
         "franchement" to -6.79, "probablement" to -6.19, "magnifique" to -6.16, "sinon" to -5.33,
     )
     private val english = ShippedDictionaries.english.with(
@@ -31,7 +31,7 @@ class BilingualCheckSplitTest {
     /** The issue's sentence: after `its raining`, English wrote `fra cement`. */
     @Test
     fun `a French word after English words is not split`() {
-        val decision = decide("franchement", "its raining ", "fra cement", english, french)
+        val decision = decide("franchement", "its raining ", "fra cement", english, nonEnglish)
         assertNull(decision.proposal)
         assertEquals(BilingualCheck.Rule.KEPT_UNSPLIT, decision.rule)
     }
@@ -43,7 +43,7 @@ class BilingualCheckSplitTest {
             Triple("magnifique", "the view was ", "mag unique"),
             Triple("sinon", "we can go now ", "si on"),
         )) {
-            val decision = decide(word, before, split, english, french)
+            val decision = decide(word, before, split, english, nonEnglish)
             assertNull(word, decision.proposal)
             assertEquals(word, BilingualCheck.Rule.KEPT_UNSPLIT, decision.rule)
         }
@@ -57,7 +57,7 @@ class BilingualCheckSplitTest {
             Triple("rainbow", "on regarde le ", "rai nos"),
             Triple("tonight", "je sors ", "to light"),
         )) {
-            val decision = decide(word, before, split, french, english)
+            val decision = decide(word, before, split, nonEnglish, english)
             assertNull(word, decision.proposal)
             assertEquals(word, BilingualCheck.Rule.KEPT_UNSPLIT, decision.rule)
         }
@@ -66,7 +66,7 @@ class BilingualCheckSplitTest {
     /** A real missed space stays fixed: French does not have `alot`. */
     @Test
     fun `a missed space neither language has is still split`() {
-        val decision = decide("alot", "thanks ", "a lot", english, french)
+        val decision = decide("alot", "thanks ", "a lot", english, nonEnglish)
         assertEquals("a lot", decision.written)
         assertEquals(BilingualCheck.Rule.ACTIVE, decision.rule)
     }
@@ -74,14 +74,14 @@ class BilingualCheckSplitTest {
     /** A one-word fix of a word the other language has still goes through the frequency rules. */
     @Test
     fun `a one-word fix is left to the frequency rules`() {
-        assertEquals("faut", decide("fait", "", "faut", ShippedDictionaries.french, ShippedDictionaries.english).written)
+        assertEquals("faut", decide("fait", "", "faut", ShippedDictionaries.ukrainian, ShippedDictionaries.english).written)
     }
 
     /** An elision is no split: English has `cest`, and French's `c'est` still stands. */
     @Test
     fun `an elision is no split`() {
         val english = ShippedDictionaries.english.with("cest" to -8.52)
-        assertEquals("c'est", decide("cest", "", "c'est", ShippedDictionaries.french, english).written)
+        assertEquals("c'est", decide("cest", "", "c'est", ShippedDictionaries.ukrainian, english).written)
     }
 }
 
@@ -91,7 +91,7 @@ class BilingualCheckSplitTest {
  */
 class BilingualCheckSentenceStartTest {
 
-    private val french = ShippedDictionaries.french.with(
+    private val nonEnglish = ShippedDictionaries.ukrainian.with(
         "ils" to -2.28, "lettre" to -5.51, "monde" to -3.61, "autrement" to -6.44, "doucement" to -5.58,
         "document" to -8.14, "samedi" to -6.56, "sales" to -7.00, "téléphone" to -6.0, "il" to -1.5,
     ).without("telephone")
@@ -106,7 +106,7 @@ class BilingualCheckSentenceStartTest {
     fun `English words starting a sentence stay with French active`() {
         for ((word, fix) in listOf("Its" to "Ils", "Letter" to "Lettre", "Monday" to "Monde")) {
             for (before in listOf("", "Bonjour. ", "Ok !\n")) {
-                val decision = decide(word, before, fix, french, english)
+                val decision = decide(word, before, fix, nonEnglish, english)
                 assertNull("$word after \"$before\"", decision.proposal)
                 assertEquals(word, BilingualCheck.Rule.KEPT_AT_SENTENCE_START, decision.rule)
             }
@@ -118,7 +118,7 @@ class BilingualCheckSentenceStartTest {
         for ((word, fix) in listOf(
             "Autrement" to "Agreement", "Doucement" to "Document", "Samedi" to "Sales", "Samedi" to "Same",
         )) {
-            val decision = decide(word, "", fix, english, french)
+            val decision = decide(word, "", fix, english, nonEnglish)
             assertNull(word, decision.proposal)
             assertEquals(word, BilingualCheck.Rule.KEPT_AT_SENTENCE_START, decision.rule)
         }
@@ -127,7 +127,7 @@ class BilingualCheckSentenceStartTest {
     /** Inside a French sentence, the frequencies still decide, as before iOS #1077. */
     @Test
     fun `inside a sentence the frequencies still decide`() {
-        val decision = decide("its", "je pense que ", "ils", french, english)
+        val decision = decide("its", "je pense que ", "ils", nonEnglish, english)
         assertEquals("ils", decision.written)
         assertEquals(BilingualCheck.Rule.ACTIVE, decision.rule)
     }
@@ -135,20 +135,20 @@ class BilingualCheckSentenceStartTest {
     /** Accents put back are no other word: `Telephone` starting a sentence is `Téléphone`. */
     @Test
     fun `accents are still put back at a sentence start`() {
-        assertEquals("Téléphone", decide("Telephone", "", "Téléphone", french, english).written)
+        assertEquals("Téléphone", decide("Telephone", "", "Téléphone", nonEnglish, english).written)
     }
 
     /** A two-letter word of the other dictionary is mostly a slip: `Ul` still becomes `Il`. */
     @Test
     fun `two-letter slips are still fixed at a sentence start`() {
-        assertEquals("Il", decide("Ul", "", "Il", french, english).written)
+        assertEquals("Il", decide("Ul", "", "Il", nonEnglish, english).written)
     }
 
     /** `Cest` starting a sentence is `C'est`, and English's `Dont` is `Don't`, though the other language has the bare spelling. */
     @Test
     fun `an apostrophe put back is still written at a sentence start`() {
-        assertEquals("C'est", decide("Cest", "", "C'est", french, english.with("cest" to -8.52)).written)
-        assertEquals("Don't", decide("Dont", "", "Don't", english, french.with("dont" to -4.0)).written)
+        assertEquals("C'est", decide("Cest", "", "C'est", nonEnglish, english.with("cest" to -8.52)).written)
+        assertEquals("Don't", decide("Dont", "", "Don't", english, nonEnglish.with("dont" to -4.0)).written)
     }
 
     @Test

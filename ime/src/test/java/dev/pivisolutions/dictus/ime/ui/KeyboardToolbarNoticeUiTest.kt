@@ -27,8 +27,7 @@ class KeyboardToolbarNoticeUiTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
-                    onOpenSettings = {},
+                    isAiAvailable = false,
                     currentWord = "bonj",
                     suggestions = listOf("bonjour"),
                     isDictationUndoAvailable = isDictationUndoAvailable,
@@ -107,7 +106,6 @@ class KeyboardToolbarNoticeUiTest {
 
         composeRule.onNodeWithText("The dictation failed. Tap the microphone to try again.").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Undo dictation insertion").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Keyboard menu").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Microphone").assertIsDisplayed()
     }
 

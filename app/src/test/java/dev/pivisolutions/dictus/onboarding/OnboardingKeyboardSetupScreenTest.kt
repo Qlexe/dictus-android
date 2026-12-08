@@ -88,27 +88,17 @@ class OnboardingKeyboardSetupScreenTest {
 
     @Test
     fun `the illustration names the language and layout chosen at the language step (#378)`() {
-        setScreen(keyboard = LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY))
+        setScreen(keyboard = LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN))
 
-        composeTestRule.onNodeWithText("AZERTY (Français)").assertExists()
+        composeTestRule.onNodeWithText("JCUKEN (Українська)").assertExists()
         composeTestRule.onNodeWithText("QWERTY (English)").assertDoesNotExist()
     }
 
     @Test
     fun `the illustration follows a layout other than the language's default`() {
-        setScreen(keyboard = LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTY))
+        setScreen(keyboard = LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.QWERTY))
 
-        composeTestRule.onNodeWithText("QWERTY (Deutsch)").assertExists()
-    }
-
-    @Test
-    @Config(qualifiers = "fr")
-    fun `in French the illustration names English when English was chosen (#378)`() {
-        setScreen(keyboard = LanguageSetup(SupportedLanguage.ENGLISH, KeyboardLayout.QWERTY))
-
-        composeTestRule.onNodeWithText("Ajouter le clavier").assertExists()
-        composeTestRule.onNodeWithText("QWERTY (English)").assertExists()
-        composeTestRule.onNodeWithText("AZERTY (Français)").assertDoesNotExist()
+        composeTestRule.onNodeWithText("QWERTY (Русский)").assertExists()
     }
 
     private fun setScreen(

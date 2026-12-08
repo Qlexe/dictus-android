@@ -1,6 +1,6 @@
 // The brand names a swipe reads in English and French (#432), iOS `SwipeBrandList.swift`
 // (getdictus/dictus-ios develop 48acfa2c, DictusCore/Sources/DictusCore/SpatialDecoder/SwipeBrandList.swift,
-// #1090), copied unchanged: iOS generated it against the same `en.hextm` and `fr.hextm` and the same
+// #1090), copied unchanged: iOS generated it against the same `en.hextm` and the same
 // `CuratedNames` as Android's, so its per-language filters hold here.
 //
 // Source: Wikidata, https://www.wikidata.org, under CC0 1.0

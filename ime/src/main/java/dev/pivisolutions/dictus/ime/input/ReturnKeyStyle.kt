@@ -83,13 +83,6 @@ data class ReturnKeyStyle(
         }
 
         private val LABELS: Map<SupportedLanguage, Map<ReturnKeyRole, String>> = mapOf(
-            SupportedLanguage.FRENCH to mapOf(
-                ReturnKeyRole.SEND to "envoyer",
-                ReturnKeyRole.GO to "accéder",
-                ReturnKeyRole.SEARCH to "rechercher",
-                ReturnKeyRole.DONE to "OK",
-                ReturnKeyRole.NEXT to "suivant",
-            ),
             SupportedLanguage.ENGLISH to mapOf(
                 ReturnKeyRole.SEND to "send",
                 ReturnKeyRole.GO to "go",
@@ -97,20 +90,19 @@ data class ReturnKeyStyle(
                 ReturnKeyRole.DONE to "done",
                 ReturnKeyRole.NEXT to "next",
             ),
-            SupportedLanguage.SPANISH to mapOf(
-                ReturnKeyRole.SEND to "enviar",
-                ReturnKeyRole.GO to "ir",
-                ReturnKeyRole.SEARCH to "buscar",
-                ReturnKeyRole.DONE to "OK",
-                ReturnKeyRole.NEXT to "siguiente",
+            SupportedLanguage.UKRAINIAN to mapOf(
+                ReturnKeyRole.SEND to "надіслати",
+                ReturnKeyRole.GO to "перейти",
+                ReturnKeyRole.SEARCH to "пошук",
+                ReturnKeyRole.DONE to "готово",
+                ReturnKeyRole.NEXT to "далі",
             ),
-            // German nouns and these imperatives are capitalised, as "Eingabe" is.
-            SupportedLanguage.GERMAN to mapOf(
-                ReturnKeyRole.SEND to "Senden",
-                ReturnKeyRole.GO to "Öffnen",
-                ReturnKeyRole.SEARCH to "Suchen",
-                ReturnKeyRole.DONE to "Fertig",
-                ReturnKeyRole.NEXT to "Weiter",
+            SupportedLanguage.RUSSIAN to mapOf(
+                ReturnKeyRole.SEND to "отправить",
+                ReturnKeyRole.GO to "открыть",
+                ReturnKeyRole.SEARCH to "поиск",
+                ReturnKeyRole.DONE to "готово",
+                ReturnKeyRole.NEXT to "далее",
             ),
         )
     }

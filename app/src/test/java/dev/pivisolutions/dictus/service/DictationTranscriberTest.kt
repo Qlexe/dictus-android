@@ -20,11 +20,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-/** A take in a fixed language, started from the app, with the keyboard in French. */
+/** A take in a fixed language, started from the app, with the keyboard in Ukrainian. */
 internal fun fixed(language: String) = DictationContext(
     sttLanguage = language,
     transcriptionMode = language,
-    keyboardLanguage = "fr",
+    keyboardLanguage = "uk",
     source = DictationSource.APP,
 )
 

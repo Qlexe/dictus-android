@@ -19,7 +19,7 @@ object TranscriptionLanguage {
     const val AUTO = "auto"
 
     /** Stored values offered in Settings, in display order. */
-    val SUPPORTED: List<String> = listOf(FOLLOW, AUTO, "fr", "en", "es", "de")
+    val SUPPORTED: List<String> = listOf(FOLLOW, AUTO, "en", "uk", "ru")
 
     /** Normalize a stored value: missing or unknown values resolve to [FOLLOW]. */
     fun resolve(stored: String?): String {

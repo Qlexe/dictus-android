@@ -6,31 +6,30 @@ import org.junit.Test
 class TranscriptionLanguageTest {
 
     @Test
-    fun `settings offer follow keyboard first, then auto, French, English, Spanish and German`() {
-        assertEquals(listOf("follow", "auto", "fr", "en", "es", "de"), TranscriptionLanguage.SUPPORTED)
+    fun `settings offer follow keyboard first, then auto, English, Ukrainian and Russian`() {
+        assertEquals(listOf("follow", "auto", "en", "uk", "ru"), TranscriptionLanguage.SUPPORTED)
     }
 
     @Test
-    fun `Spanish and German reach the engine unchanged, whatever the keyboard`() {
-        assertEquals("es", TranscriptionLanguage.engineLanguage("es", keyboardLanguage = "fr"))
-        assertEquals("de", TranscriptionLanguage.engineLanguage("de", keyboardLanguage = "fr"))
+    fun `Ukrainian and Russian reach the engine unchanged, whatever the keyboard`() {
+        assertEquals("uk", TranscriptionLanguage.engineLanguage("uk", keyboardLanguage = "en"))
+        assertEquals("ru", TranscriptionLanguage.engineLanguage("ru", keyboardLanguage = "en"))
     }
 
     @Test
-    fun `French and English reach the engine unchanged, whatever the keyboard`() {
-        assertEquals("fr", TranscriptionLanguage.engineLanguage("fr", keyboardLanguage = "de"))
-        assertEquals("en", TranscriptionLanguage.engineLanguage("en", keyboardLanguage = "de"))
+    fun `English reaches the engine unchanged, whatever the keyboard`() {
+        assertEquals("en", TranscriptionLanguage.engineLanguage("en", keyboardLanguage = "uk"))
     }
 
     @Test
     fun `auto lets whisper detect the language instead of following the keyboard`() {
-        assertEquals("auto", TranscriptionLanguage.engineLanguage("auto", keyboardLanguage = "de"))
+        assertEquals("auto", TranscriptionLanguage.engineLanguage("auto", keyboardLanguage = "uk"))
     }
 
     @Test
     fun `follow hands the keyboard language to the engine`() {
-        assertEquals("fr", TranscriptionLanguage.engineLanguage("follow", keyboardLanguage = "fr"))
-        assertEquals("de", TranscriptionLanguage.engineLanguage("follow", keyboardLanguage = "de"))
+        assertEquals("uk", TranscriptionLanguage.engineLanguage("follow", keyboardLanguage = "uk"))
+        assertEquals("en", TranscriptionLanguage.engineLanguage("follow", keyboardLanguage = "en"))
     }
 
     // Migration (#186): only a missing or unknown value moves to follow, as on iOS.
@@ -38,7 +37,7 @@ class TranscriptionLanguageTest {
     @Test
     fun `missing preference resolves to follow keyboard`() {
         assertEquals("follow", TranscriptionLanguage.resolve(null))
-        assertEquals("de", TranscriptionLanguage.engineLanguage(null, keyboardLanguage = "de"))
+        assertEquals("en", TranscriptionLanguage.engineLanguage(null, keyboardLanguage = "en"))
     }
 
     @Test
@@ -48,23 +47,23 @@ class TranscriptionLanguageTest {
 
     @Test
     fun `explicit languages are kept`() {
-        listOf("fr", "en", "es", "de").forEach { stored ->
+        listOf("en", "uk", "ru").forEach { stored ->
             assertEquals(stored, TranscriptionLanguage.resolve(stored))
         }
     }
 
     @Test
     fun `unknown or corrupted preference resolves to follow keyboard`() {
-        listOf("", "zh", "it", "french", "xx-YY", "  ").forEach { stored ->
+        listOf("", "zh", "it", "french", "xx-YY", "  ", "fr", "es", "de").forEach { stored ->
             assertEquals(stored, "follow", TranscriptionLanguage.resolve(stored))
-            assertEquals(stored, "es", TranscriptionLanguage.engineLanguage(stored, keyboardLanguage = "es"))
+            assertEquals(stored, "uk", TranscriptionLanguage.engineLanguage(stored, keyboardLanguage = "uk"))
         }
     }
 
     @Test
     fun `stored value is normalized for case and whitespace`() {
-        assertEquals("de", TranscriptionLanguage.resolve(" DE "))
-        assertEquals("es", TranscriptionLanguage.resolve("Es"))
+        assertEquals("uk", TranscriptionLanguage.resolve(" UK "))
+        assertEquals("ru", TranscriptionLanguage.resolve("Ru"))
         assertEquals("auto", TranscriptionLanguage.resolve(" AUTO"))
     }
 }

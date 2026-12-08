@@ -17,16 +17,9 @@ data class KeyboardLanguagePair(val primary: SupportedLanguage, val secondary: S
 
     companion object {
         /**
-         * The pair a [primary] keyboard types, or null when it has none: French with English,
-         * English with French.
-         *
-         * WHY French and English only: they are the only pair iOS measured (#1007) and offers
-         * (#1123). Spanish and German stay monolingual until a pair of theirs has a bench run.
+         * The pair a [primary] keyboard types, or null when it has none. No shipped language
+         * pairs with another: the bilingual check stays off everywhere.
          */
-        fun of(primary: SupportedLanguage): KeyboardLanguagePair? = when (primary) {
-            SupportedLanguage.FRENCH -> KeyboardLanguagePair(primary, SupportedLanguage.ENGLISH)
-            SupportedLanguage.ENGLISH -> KeyboardLanguagePair(primary, SupportedLanguage.FRENCH)
-            SupportedLanguage.SPANISH, SupportedLanguage.GERMAN -> null
-        }
+        fun of(primary: SupportedLanguage): KeyboardLanguagePair? = null
     }
 }

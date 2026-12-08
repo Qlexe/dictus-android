@@ -58,7 +58,7 @@ class ApostropheReturnTapUiTest {
     /** A point on Return, under the apostrophe's column, [below] px under Return's drawn top. */
     private fun borderTap(below: Float): Offset {
         val apostrophe = keyBounds("'")
-        val returnKey = keyBounds(ReturnKeyStyle.NEWLINE.label(SupportedLanguage.FRENCH), byDescription = true)
+        val returnKey = keyBounds(ReturnKeyStyle.NEWLINE.label(SupportedLanguage.ENGLISH), byDescription = true)
         return Offset((maxOf(apostrophe.left, returnKey.left) + apostrophe.right) / 2, returnKey.top + below)
     }
 
@@ -88,7 +88,7 @@ class ApostropheReturnTapUiTest {
     @Test
     fun `the middle of Return stays Return after c`() {
         setKeyboard(withRule = true)
-        val returnKey = keyBounds(ReturnKeyStyle.NEWLINE.label(SupportedLanguage.FRENCH), byDescription = true)
+        val returnKey = keyBounds(ReturnKeyStyle.NEWLINE.label(SupportedLanguage.ENGLISH), byDescription = true)
         tap(returnKey.center)
         assertEquals(listOf("⏎"), pressed)
     }

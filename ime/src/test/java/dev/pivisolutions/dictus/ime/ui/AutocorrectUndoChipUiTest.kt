@@ -43,7 +43,6 @@ class AutocorrectUndoChipUiTest {
         composeRule.onNodeWithText("monde").assertIsDisplayed()
         composeRule.onNodeWithText("à").assertIsDisplayed()
         composeRule.onNodeWithText("tous").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Keyboard menu").assertDoesNotExist()
     }
 
     // The keyboard's own sequence on Space: completions, then an empty row, then the chip, then
@@ -84,7 +83,6 @@ class AutocorrectUndoChipUiTest {
         offer = AutocorrectUndoOffer("bonjuor", 1)
 
         composeRule.onNodeWithText("bonjuor", useUnmergedTree = true).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Keyboard menu").assertDoesNotExist()
     }
 
     @Test
@@ -121,8 +119,7 @@ class AutocorrectUndoChipUiTest {
             view = LocalView.current
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
-                    onOpenSettings = {},
+                    isAiAvailable = false,
                     currentWord = this.currentWord,
                     suggestions = this.suggestions,
                     suggestionMode = this.mode,

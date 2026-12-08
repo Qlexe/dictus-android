@@ -22,10 +22,9 @@ class KeyboardLayoutPreferenceTest {
     fun `every language starts at its default layout`() {
         val preferences = mutablePreferencesOf()
         val expected = mapOf(
-            SupportedLanguage.FRENCH to KeyboardLayout.AZERTY,
+            SupportedLanguage.UKRAINIAN to KeyboardLayout.JCUKEN,
             SupportedLanguage.ENGLISH to KeyboardLayout.QWERTY,
-            SupportedLanguage.SPANISH to KeyboardLayout.QWERTY,
-            SupportedLanguage.GERMAN to KeyboardLayout.QWERTZ,
+            SupportedLanguage.RUSSIAN to KeyboardLayout.JCUKEN,
         )
         expected.forEach { (language, layout) ->
             assertEquals(layout, KeyboardLayoutPreference.layout(preferences, language))
@@ -41,20 +40,19 @@ class KeyboardLayoutPreferenceTest {
         KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.AZERTY, SupportedLanguage.ENGLISH)
 
         assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.ENGLISH))
-        assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.FRENCH))
-        assertEquals(KeyboardLayout.QWERTZ, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.GERMAN))
-        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.SPANISH))
+        assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.UKRAINIAN))
+        assertEquals(KeyboardLayout.JCUKEN, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.RUSSIAN))
     }
 
     @Test
     fun `choosing the default layout is still explicit`() {
         val preferences = migratedFreshInstall()
-        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.QWERTZ, SupportedLanguage.GERMAN)
+        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.QWERTY, SupportedLanguage.RUSSIAN)
 
-        assertFalse(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.GERMAN))
+        assertFalse(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.RUSSIAN))
         assertEquals(
-            KeyboardLayout.QWERTZ,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.GERMAN),
+            KeyboardLayout.QWERTY,
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.RUSSIAN),
         )
     }
 
@@ -70,11 +68,11 @@ class KeyboardLayoutPreferenceTest {
     @Test
     fun `an unreadable stored entry falls back to the language default`() {
         val preferences = mutablePreferencesOf(
-            PreferenceKeys.KEYBOARD_LAYOUTS_BY_LANGUAGE to setOf("de=dvorak", "garbage"),
+            PreferenceKeys.KEYBOARD_LAYOUTS_BY_LANGUAGE to setOf("ru=dvorak", "garbage"),
         )
 
-        assertEquals(KeyboardLayout.QWERTZ, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.GERMAN))
-        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.GERMAN))
+        assertEquals(KeyboardLayout.JCUKEN, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.RUSSIAN))
+        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.RUSSIAN))
     }
 
     @Test
@@ -84,7 +82,7 @@ class KeyboardLayoutPreferenceTest {
 
         KeyboardLayoutPreference.activate(preferences, SupportedLanguage.ENGLISH)
         assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.activeLayout(preferences))
-        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.FRENCH)
+        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.UKRAINIAN)
         KeyboardLayoutPreference.activate(preferences, SupportedLanguage.ENGLISH)
 
         assertEquals(
@@ -97,36 +95,36 @@ class KeyboardLayoutPreferenceTest {
 
     @Test
     fun `migration freezes the stored layout of the active language`() {
-        val preferences = legacy(language = "fr", layout = "azerty")
+        val preferences = legacy(language = "uk", layout = "jcuken")
 
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
 
         assertEquals(
-            KeyboardLayout.AZERTY,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.FRENCH),
+            KeyboardLayout.JCUKEN,
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.UKRAINIAN),
         )
     }
 
-    /** Nobody's keyboard may change shape on update, not even to German's new QWERTZ default. */
+    /** Nobody's keyboard may change shape on update, not even to Russian's new JCUKEN default. */
     @Test
-    fun `migration keeps German on the QWERTY it was typing on`() {
-        val preferences = legacy(language = "de", layout = "qwerty")
+    fun `migration keeps Russian on the QWERTY it was typing on`() {
+        val preferences = legacy(language = "ru", layout = "qwerty")
 
         assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.activeLayout(preferences))
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
         assertEquals(
             KeyboardLayout.QWERTY,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.GERMAN),
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.RUSSIAN),
         )
     }
 
     @Test
     fun `migration leaves the other languages inherited`() {
-        val preferences = legacy(language = "de", layout = "qwerty")
+        val preferences = legacy(language = "ru", layout = "qwerty")
 
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
 
-        SupportedLanguage.entries.filter { it != SupportedLanguage.GERMAN }.forEach { language ->
+        SupportedLanguage.entries.filter { it != SupportedLanguage.RUSSIAN }.forEach { language ->
             assertTrue(language.code, KeyboardLayoutPreference.isInherited(preferences, language))
             assertEquals(language.profile.defaultLayout, KeyboardLayoutPreference.layout(preferences, language))
         }
@@ -134,33 +132,31 @@ class KeyboardLayoutPreferenceTest {
 
     /**
      * Android deviation from iOS: the previous resolver fell back to the language's default,
-     * not AZERTY, and onboarding stored "numeric" here. German's previous default was QWERTY.
+     * not AZERTY, and onboarding stored "numeric" here. Ukrainian's default is JCUKEN now.
      */
     @Test
     fun `migration freezes the previous language default for an unreadable legacy value`() {
-        val german = legacy(language = "de", layout = "numeric")
+        val ukrainian = legacy(language = "uk", layout = "numeric")
         val english = legacy(language = "en", layout = "numeric")
-        val french = legacy(language = "fr", layout = "numeric")
 
-        listOf(german, english, french).forEach { KeyboardLayoutPreference.migrateIfNeeded(it) }
+        listOf(ukrainian, english).forEach { KeyboardLayoutPreference.migrateIfNeeded(it) }
 
-        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.explicitLayout(german, SupportedLanguage.GERMAN))
+        assertEquals(KeyboardLayout.JCUKEN, KeyboardLayoutPreference.explicitLayout(ukrainian, SupportedLanguage.UKRAINIAN))
         assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.explicitLayout(english, SupportedLanguage.ENGLISH))
-        assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.explicitLayout(french, SupportedLanguage.FRENCH))
     }
 
     @Test
     fun `migration freezes the previous default for an onboarded install with no stored layout`() {
         val preferences = mutablePreferencesOf(
-            PreferenceKeys.KEYBOARD_LANGUAGE to "de",
+            PreferenceKeys.KEYBOARD_LANGUAGE to "ru",
             PreferenceKeys.HAS_COMPLETED_ONBOARDING to true,
         )
 
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
 
         assertEquals(
-            KeyboardLayout.QWERTY,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.GERMAN),
+            KeyboardLayout.JCUKEN,
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.RUSSIAN),
         )
     }
 
@@ -176,51 +172,51 @@ class KeyboardLayoutPreferenceTest {
         assertEquals(emptySet<String>(), preferences[PreferenceKeys.KEYBOARD_LAYOUTS_BY_LANGUAGE])
     }
 
-    /** The empty set is the stamp: without it this install would look like an upgrade on German. */
+    /** The empty set is the stamp: without it this install would look like an upgrade on Russian. */
     @Test
-    fun `a fresh install that picks German after migration still inherits QWERTZ`() {
+    fun `a fresh install that picks Russian after migration still inherits JCUKEN`() {
         val preferences = migratedFreshInstall()
         preferences[PreferenceKeys.HAS_COMPLETED_ONBOARDING] = true
 
-        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.GERMAN)
+        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.RUSSIAN)
 
-        assertEquals(KeyboardLayout.QWERTZ, KeyboardLayoutPreference.activeLayout(preferences))
-        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.GERMAN))
+        assertEquals(KeyboardLayout.JCUKEN, KeyboardLayoutPreference.activeLayout(preferences))
+        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.RUSSIAN))
     }
 
     @Test
     fun `migration is idempotent and never overwrites a choice`() {
-        val preferences = legacy(language = "fr", layout = "azerty")
+        val preferences = legacy(language = "uk", layout = "jcuken")
 
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
-        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.QWERTY, SupportedLanguage.FRENCH)
+        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.QWERTY, SupportedLanguage.UKRAINIAN)
         KeyboardLayoutPreference.migrateIfNeeded(preferences)
 
-        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.FRENCH))
+        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.layout(preferences, SupportedLanguage.UKRAINIAN))
     }
 
     /** The keyboard may read before the app's startup migration lands: it gets the same answer. */
     @Test
     fun `a read before migration resolves as if migrated`() {
-        val preferences = legacy(language = "de", layout = "qwerty")
+        val preferences = legacy(language = "ru", layout = "qwerty")
 
         assertNull(preferences[PreferenceKeys.KEYBOARD_LAYOUTS_BY_LANGUAGE])
         assertEquals(
             KeyboardLayout.QWERTY,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.GERMAN),
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.RUSSIAN),
         )
-        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.FRENCH))
+        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.UKRAINIAN))
     }
 
     @Test
     fun `activation migrates before moving the active language`() {
-        val preferences = legacy(language = "fr", layout = "qwerty")
+        val preferences = legacy(language = "uk", layout = "qwerty")
 
         KeyboardLayoutPreference.activate(preferences, SupportedLanguage.ENGLISH)
 
         assertEquals(
             KeyboardLayout.QWERTY,
-            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.FRENCH),
+            KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.UKRAINIAN),
         )
         assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.ENGLISH))
     }
@@ -231,21 +227,21 @@ class KeyboardLayoutPreferenceTest {
     fun `the legacy key mirrors the active language layout`() {
         val preferences = migratedFreshInstall()
 
-        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.GERMAN)
-        assertEquals("qwertz", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
+        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.RUSSIAN)
+        assertEquals("jcuken", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
 
-        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.AZERTY, SupportedLanguage.GERMAN)
+        KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.AZERTY, SupportedLanguage.RUSSIAN)
         assertEquals("azerty", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
     }
 
     @Test
     fun `choosing a layout for another language leaves the mirror alone`() {
         val preferences = migratedFreshInstall()
-        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.FRENCH)
+        KeyboardLayoutPreference.activate(preferences, SupportedLanguage.UKRAINIAN)
 
         KeyboardLayoutPreference.setLayout(preferences, KeyboardLayout.QWERTY, SupportedLanguage.ENGLISH)
 
-        assertEquals("azerty", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
+        assertEquals("jcuken", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
     }
 
     private fun legacy(language: String, layout: String): MutablePreferences = mutablePreferencesOf(

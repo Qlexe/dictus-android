@@ -1,6 +1,6 @@
 Dictus Android language assets
 
-N-gram assets (fr/en/es/de_ngrams.dict) are derived from the Tatoeba sentence corpus.
+N-gram assets (en_ngrams.dict) are derived from the Tatoeba sentence corpus.
 
 Source: https://tatoeba.org
 Downloads: https://downloads.tatoeba.org/exports/per_language
@@ -10,7 +10,11 @@ Snapshot: 2026-08-30
 
 A part of the Tatoeba corpus is additionally available under CC0 1.0.
 
-Spell-check assets (es/de_spellcheck.dict) are derived from the Google Books Ngram
+Spell-check assets are derived from the sources listed below. Dictus filtered
+and normalized the frequencies and converted them into its DTRI v1 binary
+format (breadth-first trie, UTF-16-LE units, score = scaled log frequency).
+
+Spell-check asset en_spellcheck.dict is derived from the Google Books Ngram
 Corpus Version 3 and the orgtre/google-books-ngram-frequency extracts.
 
 Source: https://github.com/orgtre/google-books-ngram-frequency
@@ -18,24 +22,23 @@ Original dataset: https://storage.googleapis.com/books/ngrams/books/datasetsv3.h
 License: Creative Commons Attribution 3.0 Unported
 License text: https://creativecommons.org/licenses/by/3.0/legalcode
 
-Dictus segmented, normalized and counted the Tatoeba sentences, filtered and normalized
-the Google Books frequencies, and converted both into its DTRI v1 and NGRM v1 binary
-formats. N-gram results were capped and score-normalized. French and English include
-Dictus-authored seed pairs; Spanish and German have no authored seeds. Exact revisions,
-hashes, transformations, and reproduction commands are documented in
-docs/ngram-assets-provenance.md.
+Spell-check assets uk_spellcheck.dict and ru_spellcheck.dict are derived from
+HermitDave FrequencyWords, 2018 Ukrainian and Russian lists (OpenSubtitles 2018).
 
-Everyday French words (the 31 slang words of FrenchEverydayWords.kt in the ime module,
-kept as typed by the French keyboard) are taken from HermitDave FrequencyWords, 2018
-French list.
-
-Name: FrequencyWords, content/2018/fr/fr_full.txt (OpenSubtitles 2018)
+Name (uk): FrequencyWords, content/2018/uk/uk_50k.txt
+Source sha256: 881686fe66a168b79f6a9ee2f6cbbf944cfb12bfb7040913ef535cb29bd86ec9
+Name (ru): FrequencyWords, content/2018/ru/ru_50k.txt
+Source sha256: 6095f507cc167488ec66ada5a85ac50433503a08ad24a07c6eabdf54352c4e7f
 Author: Hermit Dave
-Source: https://github.com/hermitdave/FrequencyWords (revision 525f9b56)
+Source: https://github.com/hermitdave/FrequencyWords
 License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
-Dictus kept only the words: every form of "kiffer" the list counts, and the forms of
-"chelou", "relou", "wesh", "galérer", "teuf" and "fringues" counted 20 times or more.
-Counts and ranks were dropped and the words lowercased. The same 31 words as Dictus iOS
-(getdictus/dictus-ios #1118). This adapted list is shared under CC BY-SA 4.0.
+Transformation: NFC normalization, lowercasing, typographic apostrophes mapped
+to ASCII apostrophes, words containing whitespace or hyphens dropped, words
+over 32 UTF-16 code units dropped, maximum frequency kept per word. The derived
+files (uk_spellcheck.dict, ru_spellcheck.dict, ime dict_uk.txt, dict_ru.txt)
+are adaptations shared under CC BY-SA 4.0.
+
+Generation: tools/gen_uk_ru_assets.py reuses the DTRI v1 serializer from
+tools/build_spellcheck_assets.py.

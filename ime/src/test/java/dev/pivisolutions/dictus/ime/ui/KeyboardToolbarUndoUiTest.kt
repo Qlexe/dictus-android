@@ -47,12 +47,11 @@ class KeyboardToolbarUndoUiTest {
 
     // #139, iOS ToolbarView.swift:254-259: right after a dictation, the undo wins over suggestions.
     @Test
-    fun `undo takes the slot from the suggestions and the menu`() {
+    fun `undo takes the slot from the suggestions`() {
         setBar(isDictationUndoAvailable = true, currentWord = "bonj", suggestions = listOf("bonjour"))
 
         composeRule.onNodeWithContentDescription("Undo dictation insertion").assertIsDisplayed()
         composeRule.onNodeWithText("bonjour").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Keyboard menu").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Microphone").assertIsDisplayed()
     }
 
@@ -73,8 +72,7 @@ class KeyboardToolbarUndoUiTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
-                    onOpenSettings = {},
+                    isAiAvailable = false,
                     currentWord = currentWord,
                     suggestions = suggestions,
                     isDictationUndoAvailable = isDictationUndoAvailable,

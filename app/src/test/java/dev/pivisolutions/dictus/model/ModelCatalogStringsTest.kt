@@ -11,7 +11,7 @@ import java.util.Locale
 
 /**
  * The catalog's descriptions and quality labels are string resources (#236): an English UI
- * reads English, a French UI reads accented French.
+ * reads English, a Ukrainian or Russian UI reads translated strings.
  */
 @RunWith(RobolectricTestRunner::class)
 class ModelCatalogStringsTest {
@@ -43,23 +43,39 @@ class ModelCatalogStringsTest {
     }
 
     @Test
-    fun `descriptions resolve in accented French`() {
+    fun `descriptions resolve in Ukrainian`() {
         assertEquals(
             mapOf(
-                "tiny" to "Rapide et léger",
-                "base" to "Précis et équilibré",
-                "small" to "Haute précision",
-                "small-q5_1" to "Meilleur compromis",
-                "medium-q5_0" to "Meilleure précision",
-                "parakeet-ctc-110m-int8" to "Rapide et précis",
-                "parakeet-tdt-0.6b-v3" to "Détection automatique de la langue",
+                "tiny" to "Швидка й легка",
+                "base" to "Точна й збалансована",
+                "small" to "Висока точність",
+                "small-q5_1" to "Найкращий компроміс",
+                "medium-q5_0" to "Найвища точність",
+                "parakeet-ctc-110m-int8" to "Швидка й точна",
+                "parakeet-tdt-0.6b-v3" to "Автоматичне визначення мови",
             ),
-            descriptions(contextIn(Locale.FRENCH)),
+            descriptions(contextIn(Locale("uk"))),
         )
     }
 
     @Test
-    fun `quality labels resolve in English and French`() {
+    fun `descriptions resolve in Russian`() {
+        assertEquals(
+            mapOf(
+                "tiny" to "Быстрая и лёгкая",
+                "base" to "Точная и сбалансированная",
+                "small" to "Высокая точность",
+                "small-q5_1" to "Лучший компромисс",
+                "medium-q5_0" to "Наивысшая точность",
+                "parakeet-ctc-110m-int8" to "Быстрая и точная",
+                "parakeet-tdt-0.6b-v3" to "Автоматическое определение языка",
+            ),
+            descriptions(contextIn(Locale("ru"))),
+        )
+    }
+
+    @Test
+    fun `quality labels resolve in English, Ukrainian and Russian`() {
         assertEquals(
             mapOf(
                 "tiny" to "Fast", "base" to "Balanced", "small" to "Accurate", "small-q5_1" to "Accurate",
@@ -69,10 +85,17 @@ class ModelCatalogStringsTest {
         )
         assertEquals(
             mapOf(
-                "tiny" to "Rapide", "base" to "Équilibré", "small" to "Précis", "small-q5_1" to "Précis",
-                "medium-q5_0" to "Précis", "parakeet-ctc-110m-int8" to "Rapide", "parakeet-tdt-0.6b-v3" to "Premium",
+                "tiny" to "Швидка", "base" to "Збалансована", "small" to "Точна", "small-q5_1" to "Точна",
+                "medium-q5_0" to "Точна", "parakeet-ctc-110m-int8" to "Швидка", "parakeet-tdt-0.6b-v3" to "Преміум",
             ),
-            qualityLabels(contextIn(Locale.FRENCH)),
+            qualityLabels(contextIn(Locale("uk"))),
+        )
+        assertEquals(
+            mapOf(
+                "tiny" to "Быстрая", "base" to "Сбалансированная", "small" to "Точная", "small-q5_1" to "Точная",
+                "medium-q5_0" to "Точная", "parakeet-ctc-110m-int8" to "Быстрая", "parakeet-tdt-0.6b-v3" to "Премиум",
+            ),
+            qualityLabels(contextIn(Locale("ru"))),
         )
     }
 }

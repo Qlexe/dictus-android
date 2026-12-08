@@ -47,6 +47,7 @@ fun KeyRow(
     rowCount: Int = 1,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    onSwipeLanguage: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -108,6 +109,7 @@ fun KeyRow(
                 touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount),
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
+                onSwipeLanguage = onSwipeLanguage,
                 modifier = Modifier.weight(key.widthMultiplier),
             )
         }

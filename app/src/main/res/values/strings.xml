@@ -115,10 +115,9 @@
     <!-- Settings: Language picker values -->
     <string name="settings_language_follow_keyboard">Follow keyboard language</string>
     <string name="settings_language_auto">Automatic</string>
-    <string name="settings_language_fr">Fran\u00e7ais</string>
     <string name="settings_language_en">English</string>
-    <string name="settings_language_es">Espa\u00f1ol</string>
-    <string name="settings_language_de">Deutsch</string>
+    <string name="settings_language_uk">Українська</string>
+    <string name="settings_language_ru">Русский</string>
 
     <!-- Settings: Theme picker values -->
     <string name="settings_theme_dark">Dark</string>
@@ -128,8 +127,16 @@
     <!-- Settings: UI language picker -->
     <string name="settings_ui_language_label">Interface language</string>
     <string name="settings_ui_language_system">System</string>
-    <string name="settings_ui_language_french">Fran\u00e7ais</string>
     <string name="settings_ui_language_english">English</string>
+    <string name="settings_ui_language_ukrainian">Українська</string>
+    <string name="settings_ui_language_russian">Русский</string>
+
+    <!-- Settings: Gemini AI section -->
+    <string name="settings_section_ai">Gemini AI</string>
+    <string name="settings_gemini_key_label">Gemini API key</string>
+    <string name="settings_gemini_key_hint">Paste your API key</string>
+    <string name="settings_gemini_save">Save key</string>
+    <string name="settings_gemini_footer">With a key saved, the keyboard gains two buttons that fix or improve the whole typed text with Google Gemini. The text is sent to Google only when you tap one of them.</string>
 
     <!-- Settings: Toast messages -->
     <string name="settings_export_logs_error">Unable to export logs.</string>

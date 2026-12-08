@@ -6,7 +6,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -29,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,7 +46,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,8 +82,10 @@ import kotlin.math.PI
  */
 @Composable
 fun KeyboardToolbar(
-    onCycleLanguage: () -> Unit,
-    onOpenSettings: () -> Unit,
+    isAiAvailable: Boolean,
+    isAiBusy: Boolean = false,
+    onAiFixText: () -> Unit = {},
+    onAiImproveText: () -> Unit = {},
     modifier: Modifier = Modifier,
     onMicTap: () -> Unit = {},
     isRecording: Boolean = false,
@@ -140,10 +140,6 @@ fun KeyboardToolbar(
     }
     val haloStrokeWidth = if (isRecording) 3.dp else 2.dp
     val haloFill = keyboardGlass().fill
-    // Resolved here: the semantics block below is not composable.
-    val menuDescription = stringResource(R.string.ime_menu_description)
-    val cycleLanguageLabel = stringResource(R.string.ime_language_key_cycle_action)
-    val openSettingsLabel = stringResource(R.string.ime_language_key_settings_action)
 
     val centreSlot = ToolbarCentreSlot.resolve(
         notice = dictationNotice,
@@ -167,55 +163,21 @@ fun KeyboardToolbar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (!centreSlot.evictsHamburger) {
-            // ☰, iOS barIcon: a glass capsule the mic pill's size, in a 44dp-tall touch target.
-            // One down haptic, then mutually exclusive tap/long-press actions.
-            Box(
-                modifier = Modifier
-                    .width(56.dp)
-                    .height(44.dp)
-                    .semantics {
-                        contentDescription = menuDescription
-                        onClick(cycleLanguageLabel) {
-                            HapticHelper.performKeyHaptic(view)
-                            onCycleLanguage()
-                            true
-                        }
-                        onLongClick(openSettingsLabel) {
-                            HapticHelper.performKeyHaptic(view)
-                            onOpenSettings()
-                            true
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                HapticHelper.performKeyHaptic(view)
-                                tryAwaitRelease()
-                            },
-                            onTap = { onCycleLanguage() },
-                            onLongPress = { onOpenSettings() },
-                        )
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(56.dp)
-                        .height(36.dp)
-                        .clip(CircleShape)
-                        .keyboardGlass(CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_menu),
-                        contentDescription = null,
-                        tint = keyboardGlass().iconSecondary,
-                        // SF line.3.horizontal at 17 pt, as iOS draws it.
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
+        if (isAiAvailable && !centreSlot.evictsHamburger) {
+            // The Gemini actions, where the ☰ menu used to sit: a tap corrects or polishes the
+            // whole text the editor already holds. One haptic on touch-down, one tap each.
+            AiToolbarButton(
+                iconRes = R.drawable.ic_ai_fix,
+                description = stringResource(R.string.ime_ai_fix_description),
+                enabled = !isAiBusy,
+                onTap = onAiFixText,
+            )
+            AiToolbarButton(
+                iconRes = R.drawable.ic_ai_improve,
+                description = stringResource(R.string.ime_ai_improve_description),
+                enabled = !isAiBusy,
+                onTap = onAiImproveText,
+            )
         }
 
         when (centreSlot) {
@@ -320,6 +282,51 @@ fun KeyboardToolbar(
                 },
                 tint = Color.White,
                 // 20dp draws the glyph 16dp tall, as SF mic.fill at 14 pt in the iOS pill.
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/**
+ * One of the bar's Gemini actions: a glass capsule the ☰ menu's size, in a 44dp touch target.
+ * Greyed while a Gemini request runs, so a second tap cannot double-send the editor's text.
+ */
+@Composable
+private fun AiToolbarButton(
+    @DrawableRes iconRes: Int,
+    description: String,
+    enabled: Boolean,
+    onTap: () -> Unit,
+) {
+    val view = LocalView.current
+    Box(
+        modifier = Modifier
+            .width(56.dp)
+            .height(44.dp)
+            .alpha(if (enabled) 1f else 0.35f)
+            .clickable(enabled = enabled) {
+                HapticHelper.performKeyHaptic(view)
+                onTap()
+            }
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(56.dp)
+                .height(36.dp)
+                .clip(CircleShape)
+                .keyboardGlass(CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = DictusColors.Accent,
                 modifier = Modifier.size(20.dp),
             )
         }

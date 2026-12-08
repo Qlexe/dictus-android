@@ -410,10 +410,9 @@ private fun HistoryCard(
     }
     val language = when (entry.requestedLanguage.lowercase(Locale.ROOT)) {
         "auto" -> stringResource(R.string.history_language_automatic)
-        "fr" -> Locale.FRENCH.getDisplayLanguage(locale)
         "en" -> Locale.ENGLISH.getDisplayLanguage(locale)
-        "es" -> Locale("es").getDisplayLanguage(locale)
-        "de" -> Locale.GERMAN.getDisplayLanguage(locale)
+        "uk" -> Locale("uk").getDisplayLanguage(locale)
+        "ru" -> Locale("ru").getDisplayLanguage(locale)
         else -> entry.requestedLanguage.uppercase(locale)
     }
     val seconds = (entry.durationMillis.coerceAtLeast(0L) / 1000.0).roundToInt()
@@ -538,10 +537,9 @@ private fun historyMetadata(entry: TranscriptionHistoryEntry): String {
     }
     val language = when (entry.requestedLanguage.lowercase(Locale.ROOT)) {
         "auto" -> stringResource(R.string.history_language_automatic)
-        "fr" -> Locale.FRENCH.getDisplayLanguage(locale)
         "en" -> Locale.ENGLISH.getDisplayLanguage(locale)
-        "es" -> Locale("es").getDisplayLanguage(locale)
-        "de" -> Locale.GERMAN.getDisplayLanguage(locale)
+        "uk" -> Locale("uk").getDisplayLanguage(locale)
+        "ru" -> Locale("ru").getDisplayLanguage(locale)
         else -> entry.requestedLanguage.uppercase(locale)
     }
     val seconds = (entry.durationMillis.coerceAtLeast(0L) / 1000.0).roundToInt()

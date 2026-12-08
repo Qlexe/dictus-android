@@ -53,9 +53,11 @@ import dev.pivisolutions.dictus.core.logging.DictationTrace
 import dev.pivisolutions.dictus.core.logging.LogCategory
 import dev.pivisolutions.dictus.core.logging.PrivacySafeLog
 import dev.pivisolutions.dictus.core.navigation.AppLaunchContract
-import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
+import android.widget.Toast
+import dev.pivisolutions.dictus.ime.R
+import dev.pivisolutions.dictus.ime.ai.GeminiTextCorrector
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
 import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
@@ -307,7 +309,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val layout: KeyboardLayout,
     )
     private val _activeKeyboardState = MutableStateFlow(
-        ActiveKeyboardState(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY),
+        ActiveKeyboardState(SupportedLanguage.ENGLISH, KeyboardLayout.QWERTY),
     )
     private val _currentWord = MutableStateFlow("")
     private val _suggestions = MutableStateFlow<List<String>>(emptyList())
@@ -458,6 +460,11 @@ class DictusImeService : LifecycleInputMethodService() {
     private val clipboardManager by lazy { getSystemService(ClipboardManager::class.java) }
     private val _pasteOfferEnabled = MutableStateFlow(false)
     private val _offersPaste = MutableStateFlow(false)
+    // Gemini text actions: one request at a time, the toolbar greyed while one runs.
+    private val _isAiBusy = MutableStateFlow(false)
+
+    /** Characters read on either side of the caret for a Gemini action over the whole text. */
+    private val aiTextLengthLimit = 100_000
     private var pasteOfferExpiryJob: Job? = null
     // A copy made in the app under the keyboard, with the keyboard on screen (iOS
     // `UIPasteboard.changedNotification`). Only a refresh trigger: the marker is the clip's own.
@@ -1450,6 +1457,10 @@ class DictusImeService : LifecycleInputMethodService() {
         val themeKey by entryPoint.dataStore().data
             .map { it[PreferenceKeys.THEME] ?: "dark" }
             .collectAsState(initial = "dark")
+        val geminiApiKey by entryPoint.dataStore().data
+            .map { it[PreferenceKeys.GEMINI_API_KEY].orEmpty() }
+            .collectAsState(initial = "")
+        val isAiBusy by _isAiBusy.collectAsState()
         val themeMode = when (themeKey) {
             "light" -> ThemeMode.LIGHT
             "auto" -> ThemeMode.AUTO
@@ -1469,32 +1480,6 @@ class DictusImeService : LifecycleInputMethodService() {
                 as android.view.inputmethod.InputMethodManager
             imm.showInputMethodPicker()
         }
-        val cycleKeyboardLanguage = {
-            autocorrectCoordinator.onOtherInput()
-            clearSuggestionState()
-            dictionaryEngine.invalidateSuggestions()
-            bindingScope.launch {
-                cycleKeyboardLanguage(entryPoint.dataStore())
-            }
-            Unit
-        }
-        val openDictusSettings = {
-            autocorrectCoordinator.onOtherInput()
-            clearSuggestionState()
-            val authorization = SettingsLaunchAuthorization.issue()
-            val intent = Intent(AppLaunchContract.ACTION_OPEN_SETTINGS).apply {
-                component = ComponentName(packageName, AppLaunchContract.MAIN_ACTIVITY_CLASS)
-                putExtra(AppLaunchContract.EXTRA_AUTHORIZATION, authorization)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            }
-            try {
-                startActivity(intent)
-            } catch (error: RuntimeException) {
-                SettingsLaunchAuthorization.revoke(authorization)
-                Timber.e(error, "Unable to open Dictus Settings from IME")
-            }
-        }
-
         // The keyboard's height follows the screen, and the labels the font size up to a cap (#127).
         val sizing = rememberKeyboardSizing()
         val density = LocalDensity.current
@@ -1552,9 +1537,20 @@ class DictusImeService : LifecycleInputMethodService() {
                     onDeleteSwipeEnd = { endDeleteSwipe() },
                     onSendReturn = { sendReturnKey() },
                     languageProfile = activeLanguage.profile,
-                    onCycleLanguage = cycleKeyboardLanguage,
-                    onOpenSettings = openDictusSettings,
                     onMicTap = gatedMicTap,
+                    onSwipeLanguage = { direction ->
+                        autocorrectCoordinator.onOtherInput()
+                        clearSuggestionState()
+                        dictionaryEngine.invalidateSuggestions()
+                        bindingScope.launch {
+                            cycleKeyboardLanguage(entryPoint.dataStore(), direction)
+                        }
+                        Unit
+                    },
+                    isAiAvailable = geminiApiKey.isNotBlank(),
+                    isAiBusy = isAiBusy,
+                    onAiFixText = { runGeminiAction(GeminiTextCorrector.Action.FIX, geminiApiKey) },
+                    onAiImproveText = { runGeminiAction(GeminiTextCorrector.Action.IMPROVE, geminiApiKey) },
                     isMicEnabled = !appDictationActive,
                     isEmojiPickerOpen = isEmojiPickerOpen,
                     onEmojiToggle = {
@@ -2121,6 +2117,47 @@ class DictusImeService : LifecycleInputMethodService() {
             refreshAutoCapitalization()
         }
         refreshPasteOffer()
+    }
+
+    /**
+     * Sends the editor's whole text to Gemini and writes the answer back in its place. One
+     * request at a time; a missing key, an empty field, a failure or an empty answer leaves the
+     * text untouched and says why in a toast.
+     */
+    private fun runGeminiAction(action: GeminiTextCorrector.Action, apiKey: String) {
+        if (!_isAiBusy.compareAndSet(expect = false, update = true)) return
+        val inputConnection = currentInputConnection
+        val before = inputConnection?.getTextBeforeCursor(aiTextLengthLimit, 0)?.toString().orEmpty()
+        val selected = inputConnection?.getSelectedText(0)?.toString().orEmpty()
+        val after = inputConnection?.getTextAfterCursor(aiTextLengthLimit, 0)?.toString().orEmpty()
+        val whole = before + selected + after
+        if (inputConnection == null || apiKey.isBlank() || whole.isBlank()) {
+            _isAiBusy.value = false
+            Toast.makeText(this, R.string.ime_ai_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val language = _activeKeyboardState.value.language.code
+        bindingScope.launch {
+            val corrected = GeminiTextCorrector.run(apiKey, action, whole, language)
+            if (corrected == null) {
+                Toast.makeText(this@DictusImeService, R.string.ime_ai_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                autocorrectCoordinator.onOtherInput()
+                dictationFeedback.withdraw()
+                autoFullStop.clear()
+                clearSuggestionState()
+                inputConnection.beginBatchEdit()
+                try {
+                    if (selected.isNotEmpty()) inputConnection.commitText("", 1)
+                    inputConnection.deleteSurroundingText(before.length, after.length)
+                    inputConnection.commitText(corrected, 1)
+                } finally {
+                    inputConnection.endBatchEdit()
+                }
+                refreshAutoCapitalization()
+            }
+            _isAiBusy.value = false
+        }
     }
 
     /**

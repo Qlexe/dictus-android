@@ -93,7 +93,6 @@ class KeyboardHeightTest {
 
         assertDp("emoji", expected, rootHeight())
         composeRule.onNodeWithContentDescription("Microphone").assertExists()
-        composeRule.onNodeWithContentDescription("Keyboard menu").assertExists()
         composeRule.onNodeWithText("ABC").assertExists()
     }
 
@@ -120,10 +119,6 @@ class KeyboardHeightTest {
         assertDp("mic top", 10.dp, mic.top)
         assertDp("mic height", 36.dp, mic.bottom - mic.top)
         assertDp("mic right", width - 8.dp - MIC_HALO_OUTSET, mic.right)
-        // ☰'s node is its 44dp touch target, centred on the 36dp capsule.
-        val menu = bounds("Keyboard menu")
-        assertDp("menu centre", 28.dp, (menu.top + menu.bottom) / 2)
-        assertDp("menu left", 8.dp, menu.left)
     }
 
     @Test fun `recording pills sit where the toolbar's menu and mic sit`() {

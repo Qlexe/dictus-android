@@ -20,7 +20,7 @@ import dev.pivisolutions.dictus.ime.language.KeyboardLayout
 import dev.pivisolutions.dictus.ime.language.LanguageProfile
 import dev.pivisolutions.dictus.ime.language.LongPressAccents
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
-import dev.pivisolutions.dictus.ime.language.frenchLanguageProfile
+import dev.pivisolutions.dictus.ime.language.englishLanguageProfile
 
 /**
  * Renders the keyboard rows for the currently active layer.
@@ -36,7 +36,7 @@ fun KeyboardView(
     isShifted: Boolean,
     isCapsLock: Boolean = false,
     layout: String,
-    languageProfile: LanguageProfile = frenchLanguageProfile,
+    languageProfile: LanguageProfile = englishLanguageProfile,
     onKeyPress: (KeyDefinition) -> Unit,
     onDeleteWord: () -> Unit = {},
     onDeleteSwipeMove: (DeleteSwipeMove) -> DeleteWordSwipe.Change? = { null },
@@ -50,10 +50,11 @@ fun KeyboardView(
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    onSwipeLanguage: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val baseRows = when (layer) {
-        KeyboardLayer.LETTERS -> KeyboardLayouts.lettersForLayout(layout)
+        KeyboardLayer.LETTERS -> KeyboardLayouts.lettersForLayout(layout, languageProfile.code)
         KeyboardLayer.NUMBERS -> KeyboardLayouts.numbersRows
         KeyboardLayer.SYMBOLS -> KeyboardLayouts.symbolsRows
     }
@@ -66,7 +67,7 @@ fun KeyboardView(
     val longPressAccents = remember(languageProfile, layout) {
         LongPressAccents.mappings(
             languageProfile,
-            KeyboardLayout.fromPersistedValue(layout) ?: KeyboardLayout.AZERTY,
+            KeyboardLayout.fromPersistedValue(layout) ?: KeyboardLayout.QWERTY,
         )
     }
 
@@ -98,6 +99,7 @@ fun KeyboardView(
                 rowCount = rows.size,
                 returnKeyRole = returnKeyStyle.role,
                 onSwipedWord = onSwipedWord,
+                onSwipeLanguage = onSwipeLanguage,
             )
         }
     }

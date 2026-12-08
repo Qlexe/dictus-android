@@ -61,11 +61,11 @@ class RecordingScreenNoWordsTest {
     }
 
     @Test
-    @Config(qualifiers = "fr")
-    fun `no words notice uses the iOS French sentence`() {
+    @Config(qualifiers = "uk")
+    fun `no words notice is translated on a Ukrainian phone`() {
         stopDictation(FakeDictationController(TranscriptionOutcome.NoWordsDetected))
 
-        composeTestRule.onNodeWithText("Aucun mot détecté").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Слів не виявлено").assertIsDisplayed()
     }
 
     @Test

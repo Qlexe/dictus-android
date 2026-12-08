@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mic_button_description">Мікрофон</string>
+    <string name="mic_button_app_dictation_description">Мікрофон, триває диктовка в Dictus</string>
+    <string name="ime_recording_listening">Слухаю\u2026</string>
+    <string name="ime_recording_cancel">Скасувати диктовку</string>
+    <string name="ime_recording_confirm">Завершити диктовку</string>
+    <string name="ime_transcribing">Розпізнавання\u2026</string>
+    <string name="ime_app_dictation_in_progress">Триває диктовка в Dictus</string>
+    <string name="ime_mic_refused_notice">Потрібен доступ до мікрофона</string>
+    <string name="ime_mic_refused_action">Відкрити Dictus</string>
+    <string name="ime_emoji_return_keyboard">ABC</string>
+    <string name="ime_emoji_search_placeholder">Пошук емодзі</string>
+    <string name="ime_emoji_search_open">Знайти емодзі</string>
+    <string name="ime_emoji_search_clear">Очистити пошук</string>
+    <string name="ime_emoji_no_results">Немає результатів</string>
+    <string name="ime_emoji_space">пробіл</string>
+    <string name="ime_emoji_delete">Видалити</string>
+    <string name="ime_emoji_category_recents">Останні</string>
+    <string name="ime_emoji_category_smileys">Смайлики</string>
+    <string name="ime_emoji_category_people">Люди</string>
+    <string name="ime_emoji_category_animals">Тварини та природа</string>
+    <string name="ime_emoji_category_food">Їжа та напої</string>
+    <string name="ime_emoji_category_activities">Активності</string>
+    <string name="ime_emoji_category_travel">Подорожі</string>
+    <string name="ime_emoji_category_objects">Предмети</string>
+    <string name="ime_emoji_category_symbols">Символи</string>
+    <string name="ime_emoji_category_flags">Прапори</string>
+    <string name="ime_undo_dictation">Скасувати</string>
+    <string name="ime_undo_dictation_description">Скасувати вставлення диктовки</string>
+    <string name="ime_paste">Вставити</string>
+    <string name="ime_paste_description">Вставити скопійований текст</string>
+    <string name="ime_undo_autocorrect_description">Скасувати виправлення, повернути «%1$s»</string>
+    <string name="ime_ai_fix_description">Виправити весь текст через Gemini</string>
+    <string name="ime_ai_improve_description">Поліпшити весь текст через Gemini</string>
+    <string name="ime_ai_failed">Gemini не відповів</string>
+    <string name="ime_ai_empty">Немає чого виправляти</string>
+    <string name="ime_recording_switch_keyboard">Змінити клавіатуру</string>
+</resources>

@@ -66,7 +66,12 @@ class SettingsViewModel @Inject constructor(
     /** Keyboard correction language, independent from transcription language. */
     val keyboardLanguage: StateFlow<String> = dataStore.data
         .map { KeyboardPreferenceResolver.language(it[PreferenceKeys.KEYBOARD_LANGUAGE]).code }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "fr")
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "en")
+
+    /** The user's Gemini API key, shown and edited by the AI section's field. */
+    val geminiApiKey: StateFlow<String> = dataStore.data
+        .map { it[PreferenceKeys.GEMINI_API_KEY].orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
 
     /** Key of the currently active Whisper model. */
     val activeModel: StateFlow<String> = dataStore.data
@@ -180,6 +185,13 @@ class SettingsViewModel @Inject constructor(
         val resolved = KeyboardPreferenceResolver.language(languageCode)
         viewModelScope.launch {
             dataStore.edit { KeyboardLayoutPreference.activate(it, resolved) }
+        }
+    }
+
+    /** Store the Gemini API key the keyboard's AI actions call with, replacing any previous one. */
+    fun setGeminiApiKey(apiKey: String) {
+        viewModelScope.launch {
+            dataStore.edit { it[PreferenceKeys.GEMINI_API_KEY] = apiKey.trim() }
         }
     }
 
@@ -357,7 +369,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Currently active UI language override ("system", "fr", or "en").
+     * Currently active UI language override ("system", "en", "uk", or "ru").
      *
      * Reads from AppCompatDelegate.getApplicationLocales() which is the source of truth
      * persisted by AndroidX (not DataStore). MutableStateFlow so it updates immediately
@@ -377,7 +389,7 @@ class SettingsViewModel @Inject constructor(
      * MUST be called on the main thread. Since this is called from an onClick lambda
      * in the UI layer, no Dispatchers.Main wrapping is needed.
      *
-     * @param languageTag "system" to follow device locale, "fr" for French, "en" for English.
+     * @param languageTag "system" to follow device locale, "en", "uk" or "ru" for that language.
      */
     fun setUiLanguage(languageTag: String) {
         val locales = if (languageTag == "system") {

@@ -262,12 +262,12 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `whisper models are multilingual with 99 languages and FR EN ES DE first`() {
+    fun `whisper models are multilingual with 99 languages and EN UK RU first`() {
         ModelCatalog.ALL.filter { it.provider == AiProvider.WHISPER }.forEach { model ->
             assertEquals(LanguageCoverage.MULTILINGUAL, model.languages.coverage)
             assertEquals(99, model.languages.codes.size)
-            assertEquals(listOf("fr", "en", "es", "de"), model.languages.codes.take(4))
-            assertEquals(listOf("fr", "en", "es", "de"), model.languages.highlights)
+            assertEquals(listOf("en", "uk", "ru"), model.languages.codes.take(3))
+            assertEquals(listOf("en", "uk", "ru"), model.languages.highlights)
             assertFalse(model.isEnglishOnly)
         }
     }
@@ -275,8 +275,8 @@ class ModelCatalogTest {
     @Test
     fun `highlights and others split the codes without overlap`() {
         val parakeet = ModelCatalog.findByKey("parakeet-tdt-0.6b-v3")!!.languages
-        assertEquals(listOf("fr", "en", "es", "de"), parakeet.highlights)
-        assertEquals(21, parakeet.others.size)
+        assertEquals(listOf("en", "uk", "ru"), parakeet.highlights)
+        assertEquals(22, parakeet.others.size)
         assertTrue(parakeet.others.none { it in parakeet.highlights })
         assertEquals(listOf("en"), ModelLanguages.ENGLISH.highlights)
         assertTrue(ModelLanguages.ENGLISH.others.isEmpty())

@@ -27,8 +27,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * #479: a swipe's path holds the finger's real samples only. The m-e-r-c-i swipe of #479 goes
- * through a French keyboard with swipe typing on, from the touch events to the word read.
+ * #479: a swipe's path holds the finger's real samples only. The h-e-l-l-o swipe goes through an
+ * English keyboard with swipe typing on, from the touch events to the word read.
  *
  * The platform is played by the test, as Android plays it: when the touch asked for unbuffered
  * dispatch, each real sample comes in its own event; otherwise the move to `e` comes batched, and
@@ -45,13 +45,13 @@ class SwipeRealSamplesUiTest {
 
     @OptIn(ExperimentalComposeUiApi::class, ExperimentalTestApi::class)
     @Test
-    fun `a fast m-e-r-c-i swipe reads merci from its real samples`() {
+    fun `a fast h-e-l-l-o swipe reads hello from its real samples`() {
         val typing = SwipeTyping(
             openModel = { TypingModel.file(File("src/main/assets/spatial/$it.hextm"), it) },
             background = inline,
             main = inline,
         ).apply {
-            language = { "fr" }
+            language = { "en" }
             allowsSwipes = { true }
             contextBefore = { null }
         }
@@ -65,7 +65,7 @@ class SwipeRealSamplesUiTest {
                         KeyboardView(
                             layer = KeyboardLayer.LETTERS,
                             isShifted = false,
-                            layout = "azerty",
+                            layout = "qwerty",
                             onKeyPress = {},
                             onAccentSelected = {},
                             onSwipedWord = { readings = it },
@@ -79,15 +79,14 @@ class SwipeRealSamplesUiTest {
         val origin = keyboard.fetchSemanticsNode().boundsInRoot.topLeft
         fun centre(letter: String): Offset =
             composeRule.onNodeWithText(letter, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center - origin
-        val m = centre("m")
+        val h = centre("h")
         val e = centre("e")
-        val r = centre("r")
-        val c = centre("c")
-        val i = centre("i")
-        // The sample the input consumer extrapolates 7 ms past e, the m-to-e move taking 15 ms.
-        val extrapolated = e + (e - m) * (7f / 15f)
+        val l = centre("l")
+        val o = centre("o")
+        // The sample the input consumer extrapolates 7 ms past e, the h-to-e move taking 15 ms.
+        val extrapolated = e + (e - h) * (7f / 15f)
 
-        keyboard.performTouchInput { down(m) }
+        keyboard.performTouchInput { down(h) }
         val unbuffered = unbufferedDispatchRequested(root)
         keyboard.performTouchInput {
             if (unbuffered) {
@@ -96,16 +95,16 @@ class SwipeRealSamplesUiTest {
                 updatePointerTo(0, extrapolated)
                 moveWithHistory(listOf(-7L), listOf(e), delayMillis = 22)
             }
-            moveTo(r, delayMillis = 17)
-            moveTo(c, delayMillis = 15)
-            moveTo(i, delayMillis = 16)
-            moveTo(i, delayMillis = 17)
+            moveTo(l, delayMillis = 17)
+            moveTo(l, delayMillis = 15)
+            moveTo(o, delayMillis = 16)
+            moveTo(o, delayMillis = 17)
             up()
         }
         composeRule.waitForIdle()
 
         println("SWIPE479 unbuffered=$unbuffered readings=$readings")
-        assertEquals("the swipe's path is the finger's, read as on iOS", "merci", readings.firstOrNull())
+        assertEquals("the swipe's path is the finger's, read as on iOS", "hello", readings.firstOrNull())
     }
 
     private companion object {

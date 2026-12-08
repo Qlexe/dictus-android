@@ -64,7 +64,7 @@ class OnboardingLanguageShortScreenFitTest {
     @Test
     fun `with the room for it the page starts at the top, as before`() {
         setPage(height = 900.dp)
-        val title = composeTestRule.onNodeWithText("Votre langue").getUnclippedBoundsInRoot()
+        val title = composeTestRule.onNodeWithText("Your language").getUnclippedBoundsInRoot()
 
         // The top row (8 + 32 dp), then the title's 32 dp: a page shorter than the window stays up.
         assertEquals(72f, title.top.value, 0.5f)
@@ -76,7 +76,7 @@ class OnboardingLanguageShortScreenFitTest {
                 Box(modifier = Modifier.size(width = 360.dp, height = height)) {
                     OnboardingShell(step = OnboardingStep.Language, onBack = {}, onSkip = {}) {
                         OnboardingLanguageScreen(
-                            setup = LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY),
+                            setup = LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN),
                             model = ModelCatalog.findByKey("base")!!,
                             onLanguage = {},
                             onLayout = {},

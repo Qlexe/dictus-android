@@ -26,15 +26,14 @@ class LanguageSetupTest {
 
     @Test
     fun `each keyboard language's phone opens on it and its default layout`() {
-        assertEquals(LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY), prefilled("fr-CA"))
+        assertEquals(LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN), prefilled("uk-UA"))
         assertEquals(LanguageSetup(SupportedLanguage.ENGLISH, KeyboardLayout.QWERTY), prefilled("en-GB"))
-        assertEquals(LanguageSetup(SupportedLanguage.SPANISH, KeyboardLayout.QWERTY), prefilled("es-MX"))
-        assertEquals(LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTZ), prefilled("de-AT"))
+        assertEquals(LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.JCUKEN), prefilled("ru-RU"))
     }
 
     @Test
     fun `the first of the phone's languages with a Dictus keyboard wins`() {
-        assertEquals(SupportedLanguage.FRENCH, prefilled("it-IT", "fr-FR", "en-US").language)
+        assertEquals(SupportedLanguage.UKRAINIAN, prefilled("it-IT", "uk-UA", "en-US").language)
     }
 
     @Test
@@ -45,15 +44,15 @@ class LanguageSetupTest {
 
     @Test
     fun `the prefill keeps a layout already chosen for the language`() {
-        val setup = LanguageSetup.prefilled(listOf(Locale.FRANCE)) { KeyboardLayout.QWERTY }
+        val setup = LanguageSetup.prefilled(listOf(Locale("uk"))) { KeyboardLayout.QWERTY }
         assertEquals(KeyboardLayout.QWERTY, setup.layout)
     }
 
     @Test
     fun `changing the language moves the layout to that language's`() {
-        val setup = LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.QWERTY)
-            .withLanguage(SupportedLanguage.GERMAN, defaults)
-        assertEquals(LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTZ), setup)
+        val setup = LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.QWERTY)
+            .withLanguage(SupportedLanguage.RUSSIAN, defaults)
+        assertEquals(LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.JCUKEN), setup)
     }
 
     // --- Saving ---
@@ -62,21 +61,21 @@ class LanguageSetupTest {
     fun `saving activates the keyboard language and keeps a confirmed default inherited`() {
         val preferences = mutablePreferencesOf()
 
-        LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTZ).applyTo(preferences)
+        LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.JCUKEN).applyTo(preferences)
 
-        assertEquals("de", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
-        assertEquals(KeyboardLayout.QWERTZ, KeyboardLayoutPreference.activeLayout(preferences))
-        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.GERMAN))
+        assertEquals("ru", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+        assertEquals(KeyboardLayout.JCUKEN, KeyboardLayoutPreference.activeLayout(preferences))
+        assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.RUSSIAN))
     }
 
     @Test
     fun `saving records a layout the user changed`() {
         val preferences = mutablePreferencesOf()
 
-        LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.QWERTY).applyTo(preferences)
+        LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.QWERTY).applyTo(preferences)
 
-        assertEquals("fr", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
-        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.FRENCH))
+        assertEquals("uk", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+        assertEquals(KeyboardLayout.QWERTY, KeyboardLayoutPreference.explicitLayout(preferences, SupportedLanguage.UKRAINIAN))
         assertEquals("qwerty", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
     }
 
@@ -85,7 +84,7 @@ class LanguageSetupTest {
         // Dictation follows the keyboard language (#292): the step has nothing to write there.
         val preferences = mutablePreferencesOf(PreferenceKeys.TRANSCRIPTION_LANGUAGE to "en")
 
-        LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY).applyTo(preferences)
+        LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN).applyTo(preferences)
 
         assertEquals("en", preferences[PreferenceKeys.TRANSCRIPTION_LANGUAGE])
         assertFalse(PreferenceKeys.ACTIVE_MODEL in preferences)

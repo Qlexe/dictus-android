@@ -30,7 +30,7 @@ import org.junit.Test
 class SwipeBench {
     private val env = System.getenv()
     private val root = File("..").canonicalFile
-    private val langs = env["SWIPE_BENCH_LANGS"]?.split(",") ?: listOf("en", "fr")
+    private val langs = env["SWIPE_BENCH_LANGS"]?.split(",") ?: listOf("en")
     private val styles = env["SWIPE_BENCH_STYLES"]?.split(",") ?: listOf("clean", "neat", "typical", "sloppy")
     private val split = env["SWIPE_BENCH_SPLIT"] ?: "test"
     private val limit = env["SWIPE_BENCH_LIMIT"]?.toInt() ?: Int.MAX_VALUE

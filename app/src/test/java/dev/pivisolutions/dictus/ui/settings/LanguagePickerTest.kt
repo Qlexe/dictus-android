@@ -40,9 +40,9 @@ class LanguagePickerTest {
     }
 
     @Test
-    fun `setUiLanguage with fr sets French locale`() {
-        val locales = buildLocaleList("fr")
-        assertEquals("fr", locales.toLanguageTags())
+    fun `setUiLanguage with uk sets Ukrainian locale`() {
+        val locales = buildLocaleList("uk")
+        assertEquals("uk", locales.toLanguageTags())
     }
 
     @Test
@@ -65,10 +65,10 @@ class LanguagePickerTest {
     }
 
     @Test
-    fun `getCurrentUiLanguage returns fr when French locale set`() {
-        val frLocales = LocaleListCompat.forLanguageTags("fr")
-        val result = mapLocalesToTag(frLocales)
-        assertEquals("fr", result)
+    fun `getCurrentUiLanguage returns uk when Ukrainian locale set`() {
+        val ukLocales = LocaleListCompat.forLanguageTags("uk")
+        val result = mapLocalesToTag(ukLocales)
+        assertEquals("uk", result)
     }
 
     // -------------------------------------------------------------------------

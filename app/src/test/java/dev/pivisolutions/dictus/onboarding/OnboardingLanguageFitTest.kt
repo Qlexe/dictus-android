@@ -45,7 +45,7 @@ class OnboardingLanguageFitTest {
                 Box(modifier = Modifier.size(width = 393.dp, height = 781.dp)) {
                     OnboardingShell(step = OnboardingStep.Language, onBack = {}, onSkip = {}) {
                         OnboardingLanguageScreen(
-                            setup = LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY),
+                            setup = LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN),
                             // The model the Pixel 4 (6 GB) gets: its line runs to three lines.
                             model = ModelCatalog.findByKey("parakeet-tdt-0.6b-v3")!!,
                             onLanguage = {},

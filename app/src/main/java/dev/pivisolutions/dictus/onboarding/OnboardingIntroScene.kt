@@ -17,7 +17,7 @@ import dev.pivisolutions.dictus.R
  * WHY A LIGHT AND A DARK FILE: the videos are opaque and each carries its page colour
  * (#F2F2F7 light, #0A1628 dark, the Dictus backgrounds), so the edge of the video only
  * disappears against the background it was rendered for. The drawn text in the videos
- * and stills is in English by default and in French under `raw-fr` / `drawable-fr-nodpi`.
+ * and stills is in English.
  *
  * WHY H.264 WHEN iOS SHIPS HEVC: the iOS files are HEVC Main 10 (10-bit), which Android
  * does not require phones to decode, and the emulator's decoder rejects. The same frames

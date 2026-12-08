@@ -54,8 +54,8 @@ object BilingualAutocorrectSetting {
         return partner.takeIf { chosen == it.code || isPartnerImplied(keyboard) || showsTyping(preferences, it) }
     }
 
-    /** A French keyboard's English applies with no sign; an English keyboard's French needs one. */
-    fun isPartnerImplied(keyboard: SupportedLanguage): Boolean = keyboard == SupportedLanguage.FRENCH
+    /** No shipped keyboard implies its partner: a pair needs the user's explicit choice. */
+    fun isPartnerImplied(keyboard: SupportedLanguage): Boolean = false
 
     /**
      * Whether the user said elsewhere that they type [language]: a layout chosen for it, or dictation

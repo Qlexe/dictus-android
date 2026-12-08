@@ -8,40 +8,40 @@ import org.junit.Test
 class DictationLanguageTest {
 
     @Test
-    fun `follow mode on the French keyboard dictates in French`() {
+    fun `follow mode on the Ukrainian keyboard dictates in Ukrainian`() {
         val prefs = preferencesOf(
             PreferenceKeys.TRANSCRIPTION_LANGUAGE to "follow",
-            PreferenceKeys.KEYBOARD_LANGUAGE to "fr",
+            PreferenceKeys.KEYBOARD_LANGUAGE to "uk",
         )
-        assertEquals("fr", DictationLanguage.engineLanguage(prefs))
+        assertEquals("uk", DictationLanguage.engineLanguage(prefs))
     }
 
     @Test
-    fun `follow mode on the German keyboard dictates in German`() {
+    fun `follow mode on the Russian keyboard dictates in Russian`() {
         val prefs = preferencesOf(
             PreferenceKeys.TRANSCRIPTION_LANGUAGE to "follow",
-            PreferenceKeys.KEYBOARD_LANGUAGE to "de",
+            PreferenceKeys.KEYBOARD_LANGUAGE to "ru",
         )
-        assertEquals("de", DictationLanguage.engineLanguage(prefs))
+        assertEquals("ru", DictationLanguage.engineLanguage(prefs))
     }
 
     @Test
-    fun `follow mode without a keyboard language dictates in French, like the keyboard`() {
+    fun `follow mode without a keyboard language dictates in English, like the keyboard`() {
         val prefs = preferencesOf(PreferenceKeys.TRANSCRIPTION_LANGUAGE to "follow")
-        assertEquals("fr", DictationLanguage.engineLanguage(prefs))
+        assertEquals("en", DictationLanguage.engineLanguage(prefs))
     }
 
     @Test
     fun `an install that never chose a dictation language follows the keyboard`() {
-        val prefs = preferencesOf(PreferenceKeys.KEYBOARD_LANGUAGE to "de")
-        assertEquals("de", DictationLanguage.engineLanguage(prefs))
+        val prefs = preferencesOf(PreferenceKeys.KEYBOARD_LANGUAGE to "uk")
+        assertEquals("uk", DictationLanguage.engineLanguage(prefs))
     }
 
     @Test
     fun `explicit auto ignores the keyboard`() {
         val prefs = preferencesOf(
             PreferenceKeys.TRANSCRIPTION_LANGUAGE to "auto",
-            PreferenceKeys.KEYBOARD_LANGUAGE to "de",
+            PreferenceKeys.KEYBOARD_LANGUAGE to "uk",
         )
         assertEquals("auto", DictationLanguage.engineLanguage(prefs))
     }
@@ -49,9 +49,9 @@ class DictationLanguageTest {
     @Test
     fun `an explicit language ignores the keyboard`() {
         val prefs = preferencesOf(
-            PreferenceKeys.TRANSCRIPTION_LANGUAGE to "es",
-            PreferenceKeys.KEYBOARD_LANGUAGE to "de",
+            PreferenceKeys.TRANSCRIPTION_LANGUAGE to "ru",
+            PreferenceKeys.KEYBOARD_LANGUAGE to "en",
         )
-        assertEquals("es", DictationLanguage.engineLanguage(prefs))
+        assertEquals("ru", DictationLanguage.engineLanguage(prefs))
     }
 }

@@ -43,10 +43,9 @@ data class ReleaseNotes(
         const val MAX_HIGHLIGHTS = 3
 
         /**
-         * The languages a version's notes are written in: the app's own. Every other language reads
-         * English, as the app does.
+         * The languages a version's notes are written in. Every other language reads English.
          */
-        val LOCALES = listOf("fr", "en")
+        val LOCALES = listOf("en")
 
         private const val HIGHLIGHTS_HEADING = "## Highlights"
         private const val CHANGES_HEADING = "## All changes"
@@ -73,7 +72,7 @@ data class ReleaseNotes(
         }
 
         /**
-         * The notes file's language for an app language: « fr-CA » reads `fr`, anything not
+         * The notes file's language for an app language: « uk-UA » reads `uk`, anything not
          * written reads `en`.
          */
         fun locale(forLanguage: String?): String {

@@ -30,6 +30,7 @@ object KeyboardProximity {
         TrieKeyboardLayout.AZERTY -> listOf("azertyuiop", "qsdfghjklm", "wxcvbn")
         TrieKeyboardLayout.QWERTY -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
         TrieKeyboardLayout.QWERTZ -> listOf("qwertzuiopü", "asdfghjklöä", "yxcvbnm")
+        TrieKeyboardLayout.JCUKEN -> listOf("йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю")
     }
 
     /** The key centres of [layout], in row order then left to right. */
@@ -80,6 +81,7 @@ object KeyboardProximity {
     private fun rowOffsets(layout: TrieKeyboardLayout): List<Double> = when (layout) {
         TrieKeyboardLayout.AZERTY, TrieKeyboardLayout.QWERTY -> listOf(0.0, 0.25, 0.75)
         TrieKeyboardLayout.QWERTZ -> listOf(0.0, 0.0, 0.75)
+        TrieKeyboardLayout.JCUKEN -> listOf(0.0, 0.5, 0.75)
     }
 }
 

@@ -28,7 +28,7 @@ class OnboardingLanguageScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private var setup by mutableStateOf(LanguageSetup(SupportedLanguage.FRENCH, KeyboardLayout.AZERTY))
+    private var setup by mutableStateOf(LanguageSetup(SupportedLanguage.UKRAINIAN, KeyboardLayout.JCUKEN))
     private var continued = false
 
     private fun setScreen() {
@@ -50,9 +50,9 @@ class OnboardingLanguageScreenTest {
         setScreen()
 
         composeTestRule.onNodeWithText("Your language").assertExists()
-        composeTestRule.onNodeWithText("Français").assertExists()
+        composeTestRule.onNodeWithText("Українська").assertExists()
         composeTestRule.onNodeWithText("Dictation and keyboard").assertExists()
-        composeTestRule.onNodeWithText("AZERTY").assertIsSelected()
+        composeTestRule.onNodeWithText("JCUKEN").assertIsSelected()
     }
 
     @Test
@@ -60,16 +60,16 @@ class OnboardingLanguageScreenTest {
         setScreen()
 
         composeTestRule.onNodeWithText("Change").performSemanticsAction(SemanticsActions.OnClick)
-        // Each language once in the menu; French also stays in the row behind it.
+        // Each language once in the menu; Ukrainian also stays in the row behind it.
         for (language in SupportedLanguage.entries) {
             composeTestRule.onNode(hasText(language.profile.displayName) and hasClickAction()).assertExists()
         }
-        composeTestRule.onNodeWithText("Deutsch").performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onNodeWithText("Русский").performSemanticsAction(SemanticsActions.OnClick)
 
         composeTestRule.runOnIdle {
-            assertEquals(LanguageSetup(SupportedLanguage.GERMAN, KeyboardLayout.QWERTZ), setup)
+            assertEquals(LanguageSetup(SupportedLanguage.RUSSIAN, KeyboardLayout.JCUKEN), setup)
         }
-        composeTestRule.onNodeWithText("QWERTZ").assertIsSelected()
+        composeTestRule.onNodeWithText("JCUKEN").assertIsSelected()
     }
 
     @Test

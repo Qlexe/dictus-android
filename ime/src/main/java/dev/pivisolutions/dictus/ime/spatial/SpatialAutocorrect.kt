@@ -97,7 +97,7 @@ internal class SpatialAutocorrect(private val openModel: (language: String) -> T
     }
 
     internal companion object {
-        val MODEL_LANGUAGES = setOf("fr", "en")
+        val MODEL_LANGUAGES = setOf("en")
 
         /**
          * Where [word] is: the characters before it, enough to tell two occurrences of one word

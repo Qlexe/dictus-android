@@ -81,25 +81,25 @@ class OnboardingWelcomeScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "fr")
-    fun `the pages are in French on a French phone`() {
+    @Config(qualifiers = "uk")
+    fun `the pages are in Ukrainian on a Ukrainian phone`() {
         setWelcome()
 
-        assertPage("Parlez. Dictus écrit.", "Dans toutes vos apps, depuis le clavier.", "Page 1 sur 3")
-        composeTestRule.onNodeWithText("Commencer").assertIsDisplayed()
+        assertPage("Говоріть. Dictus пише.", "У всіх ваших застосунках — просто з клавіатури.", "Сторінка 1 з 3")
+        composeTestRule.onNodeWithText("Почати").assertIsDisplayed()
 
         swipeToNextPage()
         assertPage(
-            "Même sans réseau.",
-            "Dans le métro ou en avion, Dictus écrit quand même. Tout se passe sur votre téléphone.",
-            "Page 2 sur 3",
+            "Навіть без мережі.",
+            "У метро чи в літаку Dictus усе одно пише. Усе відбувається на вашому телефоні.",
+            "Сторінка 2 з 3",
         )
 
         swipeToNextPage()
         assertPage(
-            "Dans votre clavier.",
-            "Dans vos notes, messages ou e-mails\u00a0: touchez le micro, parlez, le texte arrive.",
-            "Page 3 sur 3",
+            "У вашій клавіатурі.",
+            "У нотатках, повідомленнях чи листах: торкніться мікрофона, скажіть — і текст готовий.",
+            "Сторінка 3 з 3",
         )
     }
 }

@@ -8,20 +8,19 @@ import kotlin.math.ln
 
 class KeyboardLanguagePairTest {
 
-    /** iOS #1123: only the French + English pair; Spanish and German stay monolingual. */
+    /** No shipped language pairs with another: the bilingual check stays off everywhere. */
     @Test
-    fun `only French and English have a partner, each other`() {
-        assertEquals(SupportedLanguage.ENGLISH, KeyboardLanguagePair.of(SupportedLanguage.FRENCH)?.secondary)
-        assertEquals(SupportedLanguage.FRENCH, KeyboardLanguagePair.of(SupportedLanguage.ENGLISH)?.secondary)
-        assertNull(KeyboardLanguagePair.of(SupportedLanguage.SPANISH))
-        assertNull(KeyboardLanguagePair.of(SupportedLanguage.GERMAN))
+    fun `no shipped language has a partner`() {
+        SupportedLanguage.entries.forEach { language ->
+            assertNull(language.code, KeyboardLanguagePair.of(language))
+        }
     }
 
     @Test
     fun `the other language of the pair`() {
-        val pair = KeyboardLanguagePair(SupportedLanguage.FRENCH, SupportedLanguage.ENGLISH)
-        assertEquals(SupportedLanguage.ENGLISH, pair.other(SupportedLanguage.FRENCH))
-        assertEquals(SupportedLanguage.FRENCH, pair.other(SupportedLanguage.ENGLISH))
+        val pair = KeyboardLanguagePair(SupportedLanguage.UKRAINIAN, SupportedLanguage.ENGLISH)
+        assertEquals(SupportedLanguage.ENGLISH, pair.other(SupportedLanguage.UKRAINIAN))
+        assertEquals(SupportedLanguage.UKRAINIAN, pair.other(SupportedLanguage.ENGLISH))
     }
 
     /** The top word is 0 nats; a word stored at half the scale is half the top count's log below it. */

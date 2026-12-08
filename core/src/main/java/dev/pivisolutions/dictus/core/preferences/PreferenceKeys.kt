@@ -227,6 +227,13 @@ object PreferenceKeys {
      */
     val DEBUG_SWIPE_SETTING_VISIBLE = booleanPreferencesKey("debug_swipe_setting_visible")
 
+    // --- Gemini AI correction ---
+    /**
+     * The user's Gemini API key, written by the Settings field. Empty when unset: the keyboard
+     * hides its two AI actions until a key exists, and no text ever leaves the device before.
+     */
+    val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.

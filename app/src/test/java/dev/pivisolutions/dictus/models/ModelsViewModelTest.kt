@@ -141,8 +141,8 @@ class ModelsViewModelTest {
     }
 
     @Test
-    fun `requestSetActiveModel shows dialog for parakeet when language is fr`() = testScope.runTest {
-        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+    fun `requestSetActiveModel shows dialog for parakeet when language is uk`() = testScope.runTest {
+        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "uk" }
         advanceUntilIdle()
 
         viewModel.requestSetActiveModel("parakeet-ctc-110m-int8")
@@ -174,10 +174,10 @@ class ModelsViewModelTest {
     }
 
     @Test
-    fun `requestSetActiveModel shows dialog for parakeet when following the French keyboard`() = testScope.runTest {
+    fun `requestSetActiveModel shows dialog for parakeet when following the Ukrainian keyboard`() = testScope.runTest {
         fakeDataStore.edit {
             it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "follow"
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr"
+            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "uk"
         }
         advanceUntilIdle()
 
@@ -203,7 +203,7 @@ class ModelsViewModelTest {
 
     @Test
     fun `requestSetActiveModel does NOT show dialog for whisper models`() = testScope.runTest {
-        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "uk" }
         advanceUntilIdle()
 
         viewModel.requestSetActiveModel("tiny")
@@ -214,7 +214,7 @@ class ModelsViewModelTest {
 
     @Test
     fun `confirmParakeetActivation sets active model and clears dialog`() = testScope.runTest {
-        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "uk" }
         advanceUntilIdle()
 
         viewModel.requestSetActiveModel("parakeet-ctc-110m-int8")
@@ -233,7 +233,7 @@ class ModelsViewModelTest {
 
     @Test
     fun `dismissParakeetDialog clears dialog without changing active model`() = testScope.runTest {
-        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "uk" }
         advanceUntilIdle()
 
         viewModel.requestSetActiveModel("parakeet-ctc-110m-int8")
@@ -301,7 +301,7 @@ class ModelsViewModelTest {
 
     @Test
     fun `an English-only download that needs confirmation is not activated`() = testScope.runTest {
-        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+        fakeDataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "uk" }
         viewModel.downloadModel("parakeet-ctc-110m-int8")
         fakeInstaller.states.getValue("parakeet-ctc-110m-int8").value = ModelInstallState.Done
         advanceUntilIdle()

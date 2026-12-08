@@ -10,21 +10,21 @@ class VocabularySuggestionLanguagesTest {
     @Test
     fun `the history's languages, the active one and English always`() {
         assertEquals(
-            setOf(SupportedLanguage.FRENCH, SupportedLanguage.SPANISH, SupportedLanguage.ENGLISH),
-            VocabularySuggestionLanguages.of(listOf("fr", "fr"), SupportedLanguage.SPANISH),
+            setOf(SupportedLanguage.UKRAINIAN, SupportedLanguage.RUSSIAN, SupportedLanguage.ENGLISH),
+            VocabularySuggestionLanguages.of(listOf("uk", "uk"), SupportedLanguage.RUSSIAN),
         )
     }
 
     @Test
     fun `a language nobody dictated in is not opened`() {
         assertEquals(
-            setOf(SupportedLanguage.FRENCH, SupportedLanguage.ENGLISH),
-            VocabularySuggestionLanguages.of(emptyList(), SupportedLanguage.FRENCH),
+            setOf(SupportedLanguage.UKRAINIAN, SupportedLanguage.ENGLISH),
+            VocabularySuggestionLanguages.of(emptyList(), SupportedLanguage.UKRAINIAN),
         )
     }
 
     @Test
     fun `a dictation in auto-detect opens every language`() {
-        assertEquals(SupportedLanguage.entries.toSet(), VocabularySuggestionLanguages.of(listOf("fr", "auto"), SupportedLanguage.FRENCH))
+        assertEquals(SupportedLanguage.entries.toSet(), VocabularySuggestionLanguages.of(listOf("uk", "auto"), SupportedLanguage.UKRAINIAN))
     }
 }

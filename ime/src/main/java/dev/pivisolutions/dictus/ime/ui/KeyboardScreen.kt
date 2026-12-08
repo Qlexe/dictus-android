@@ -26,7 +26,7 @@ import dev.pivisolutions.dictus.ime.input.DictationNotice
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionToken
 import dev.pivisolutions.dictus.ime.input.ReturnKeyStyle
 import dev.pivisolutions.dictus.ime.language.LanguageProfile
-import dev.pivisolutions.dictus.ime.language.frenchLanguageProfile
+import dev.pivisolutions.dictus.ime.language.englishLanguageProfile
 import timber.log.Timber
 
 /**
@@ -51,9 +51,12 @@ fun KeyboardScreen(
     onDeleteSwipeMove: (DeleteSwipeMove) -> DeleteWordSwipe.Change? = { null },
     onDeleteSwipeEnd: () -> Unit = {},
     onSendReturn: () -> Unit,
-    languageProfile: LanguageProfile = frenchLanguageProfile,
-    onCycleLanguage: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
+    languageProfile: LanguageProfile = englishLanguageProfile,
+    onSwipeLanguage: (Int) -> Unit = {},
+    isAiAvailable: Boolean = false,
+    isAiBusy: Boolean = false,
+    onAiFixText: () -> Unit = {},
+    onAiImproveText: () -> Unit = {},
     onMicTap: () -> Unit = {},
     // False only during an app dictation (#248); never tied to a model load (#247).
     isMicEnabled: Boolean = true,
@@ -81,7 +84,7 @@ fun KeyboardScreen(
     themeMode: ThemeMode = ThemeMode.DARK,
     onKeySound: (KeyType) -> Unit = {},
     onMoveCursor: (Int) -> Unit = {},
-    keyboardLayout: String = "azerty",  // NEW — AZERTY/QWERTY from DataStore
+    keyboardLayout: String = "qwerty",  // QWERTY/JCUKEN from DataStore
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveKey: () -> Unit = {},
     onFrenchAdaptiveVariant: (String) -> Unit = {},
@@ -124,10 +127,12 @@ fun KeyboardScreen(
         Column(
             modifier = Modifier.fillMaxWidth(),
         ) {
-            // Single toolbar (52.dp, #139): ☰, centre slot, mic.
+            // Single toolbar (52.dp, #139): the Gemini actions, the centre slot, the mic.
             KeyboardToolbar(
-                onCycleLanguage = onCycleLanguage,
-                onOpenSettings = onOpenSettings,
+                isAiAvailable = isAiAvailable,
+                isAiBusy = isAiBusy,
+                onAiFixText = onAiFixText,
+                onAiImproveText = onAiImproveText,
                 onMicTap = onMicTap,
                 isRecording = false,
                 isMicEnabled = isMicEnabled,
@@ -237,6 +242,7 @@ fun KeyboardScreen(
                         // Shift is one-shot, as after a typed letter.
                         shiftState = shiftState.afterLetterTyped()
                     },
+                    onSwipeLanguage = onSwipeLanguage,
                     modifier = Modifier.height(LocalKeyboardSizing.current.keyAreaHeight),
                 )
             }

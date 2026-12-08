@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dictus</string>
+    <string name="ime_name">Dictus</string>
+    <string name="enable_ime_instructions">Включите клавиатуру Dictus в Настройках &gt; Система &gt; Языки и ввод &gt; Экранная клавиатура</string>
+    <string name="model_loading_title">Подготовка распознавания речи</string>
+    <string name="model_loading_body">Всё остаётся на вашем устройстве. Это может занять мгновение.</string>
+    <string name="model_loading_failed_title">Не удалось запустить распознавание речи</string>
+    <string name="model_loading_failed_body">Попробуйте загрузить модель ещё раз или отмените, чтобы вернуться.</string>
+    <string name="model_loading_retry">Повторить</string>
+    <string name="model_loading_cancel">Отмена</string>
+    <string name="model_loading_accessibility">Загрузка модели распознавания речи. Микрофон недоступен.</string>
+    <string name="model_loading_failed_accessibility">Не удалось загрузить модель распознавания речи.</string>
+    <string name="model_missing_title">Ещё нет голосовой модели</string>
+    <string name="model_missing_body">Скачайте голосовую модель, чтобы начать диктовать.</string>
+    <string name="model_missing_accessibility">Модель распознавания речи не скачана. Микрофон недоступен.</string>
+    <string name="dictation_no_words_detected">Слова не обнаружены</string>
+    <string name="transcription_slow_hint">Медленная модель: попробуйте полегче в разделе «Модели»</string>
+    <string name="dictation_failed">Диктовка не удалась. Коснитесь микрофона, чтобы попробовать ещё раз.</string>
+</resources>

@@ -81,6 +81,47 @@ object KeyboardLayouts {
         qwertyLetters[3],
     )
 
+    /**
+     * ЙЦУКЕН, the Russian default: й closes the top row and the home row runs ф..э, so those
+     * two rows carry 11 keys and render slightly narrower ones, as QWERTZ does. [localizeJcuken]
+     * retunes it for Ukrainian, whose four differing letters live on those same keys.
+     */
+    val jcukenLetters: List<List<KeyDefinition>> = listOf(
+        listOf("Й", "Ц", "У", "К", "Е", "Н", "Г", "Ш", "Щ", "З", "Х", "Ъ")
+            .map { KeyDefinition(label = it, output = it.lowercase()) },
+        listOf("Ф", "Ы", "В", "А", "П", "Р", "О", "Л", "Д", "Ж", "Э")
+            .map { KeyDefinition(label = it, output = it.lowercase()) },
+        listOf(
+            KeyDefinition("\u21E7", type = KeyType.SHIFT, widthMultiplier = 1.5f),
+            KeyDefinition("Я", output = "я"),
+            KeyDefinition("Ч", output = "ч"),
+            KeyDefinition("С", output = "с"),
+            KeyDefinition("М", output = "м"),
+            KeyDefinition("И", output = "и"),
+            KeyDefinition("Т", output = "т"),
+            KeyDefinition("Ь", output = "ь"),
+            KeyDefinition("Б", output = "б"),
+            KeyDefinition("Ю", output = "ю"),
+            KeyDefinition("\u232B", type = KeyType.DELETE, widthMultiplier = 1.5f),
+        ),
+        qwertyLetters[3],
+    )
+
+    /** Ukrainian's ЙЦУКЕН: ї, і and є take the keys of ъ, ы and э. */
+    private fun localizeJcuken(rows: List<List<KeyDefinition>>, languageCode: String): List<List<KeyDefinition>> {
+        if (languageCode != "uk") return rows
+        return rows.map { row ->
+            row.map { key ->
+                when (key.output) {
+                    "ъ" -> key.copy(label = "Ї", output = "ї")
+                    "ы" -> key.copy(label = "І", output = "і")
+                    "э" -> key.copy(label = "Є", output = "є")
+                    else -> key
+                }
+            }
+        }
+    }
+
     val numbersRows: List<List<KeyDefinition>> = listOf(
         listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
             .map { KeyDefinition(label = it, output = it) },
@@ -133,13 +174,17 @@ object KeyboardLayouts {
 
     /**
      * Returns the letter layout for the given layout name.
-     * Defaults to AZERTY if the layout name is not recognized.
+     * Defaults to QWERTY if the layout name is not recognized.
      */
-    fun lettersForLayout(layout: String): List<List<KeyDefinition>> = when (layout) {
-        "azerty" -> azertyLetters
-        "qwerty" -> qwertyLetters
-        "qwertz" -> qwertzLetters
-        else -> azertyLetters
+    fun lettersForLayout(layout: String, languageCode: String = "en"): List<List<KeyDefinition>> {
+        val base = when (layout) {
+            "azerty" -> azertyLetters
+            "qwerty" -> qwertyLetters
+            "qwertz" -> qwertzLetters
+            "jcuken" -> jcukenLetters
+            else -> qwertyLetters
+        }
+        return if (layout == "jcuken") localizeJcuken(base, languageCode) else base
     }
 
     /** Applies profile-owned labels without mutating shared layout definitions. */

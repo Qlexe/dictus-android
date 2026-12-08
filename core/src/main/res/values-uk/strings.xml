@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dictus</string>
+    <string name="ime_name">Dictus</string>
+    <string name="enable_ime_instructions">Увімкніть клавіатуру Dictus у Налаштуваннях &gt; Система &gt; Мови та введення &gt; Екранна клавіатура</string>
+    <string name="model_loading_title">Підготовка розпізнавання мовлення</string>
+    <string name="model_loading_body">Усе залишається на вашому пристрої. Це може зайняти мить.</string>
+    <string name="model_loading_failed_title">Не вдалося запустити розпізнавання мовлення</string>
+    <string name="model_loading_failed_body">Спробуйте завантажити модель ще раз або скасуйте, щоб повернутися.</string>
+    <string name="model_loading_retry">Повторити</string>
+    <string name="model_loading_cancel">Скасувати</string>
+    <string name="model_loading_accessibility">Завантаження моделі розпізнавання мовлення. Мікрофон недоступний.</string>
+    <string name="model_loading_failed_accessibility">Не вдалося завантажити модель розпізнавання мовлення.</string>
+    <string name="model_missing_title">Ще немає голосової моделі</string>
+    <string name="model_missing_body">Завантажте голосову модель, щоб почати диктувати.</string>
+    <string name="model_missing_accessibility">Модель розпізнавання мовлення не завантажено. Мікрофон недоступний.</string>
+    <string name="dictation_no_words_detected">Слів не виявлено</string>
+    <string name="transcription_slow_hint">Повільна модель: спробуйте легшу у розділі «Моделі»</string>
+    <string name="dictation_failed">Диктовка не вдалася. Торкніться мікрофона, щоб спробувати ще раз.</string>
+</resources>
